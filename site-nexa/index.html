@@ -123,6 +123,44 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 .zap{position:fixed;right:18px;bottom:18px;z-index:20;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#25D366;box-shadow:0 12px 30px -8px rgba(37,211,102,.7)}
 .zap svg{width:32px;height:32px;fill:#fff}
+/* formulário */
+.form{display:grid;grid-template-columns:.85fr 1.15fr;gap:36px;align-items:start}
+@media(max-width:860px){.form{grid-template-columns:1fr}}
+form.glass{padding:24px;display:grid;gap:16px}
+.dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.dupla{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+label small{font-weight:500;color:var(--dim)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;min-height:48px;padding:10px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+select option{background:#151826}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-weight:700;font-size:15px;margin-bottom:8px}
+.opcs{display:flex;flex-wrap:wrap;gap:8px}
+.opcs label{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:9px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);cursor:pointer;min-height:44px}
+.opcs input{width:18px;height:18px;min-height:0;accent-color:#8B5CFF}
+.opcs label:has(input:checked){border-color:#8B5CFF;background:rgba(139,92,255,.18)}
+.lgpd{display:flex!important;grid-template-columns:none;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--dim)}
+.lgpd input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:#8B5CFF}
+.erro{color:#fb7185;font-size:14px;font-weight:600;min-height:1em;margin:0}
+.passos-f{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.passos-f li{display:flex;gap:12px;align-items:flex-start;color:var(--dim)}
+.passos-f b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--az),var(--rx));color:#fff;font-size:14px}
+/* cases */
+.case-g{display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;margin-top:40px}
+@media(max-width:860px){.case-g{grid-template-columns:1fr}}
+.case-g .lado{padding:28px}
+.case-g .lado+.lado{border-left:1px solid rgba(255,255,255,.08)}
+@media(max-width:860px){.case-g .lado+.lado{border-left:0;border-top:1px solid rgba(255,255,255,.08)}}
+.case-g h3{font-size:clamp(24px,3vw,32px);font-weight:900}
+.case-g h4{margin:22px 0 6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#B9C4FF}
+.case-g p{margin:0;color:var(--dim)}
+.case-g ul{margin:0;padding-left:20px;color:#D6DCF0;display:grid;gap:6px}
+.linha-t{list-style:none;padding:0;margin:0;display:grid;gap:0;position:relative}
+.linha-t li{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:10px 0;position:relative;color:#D6DCF0}
+.linha-t li::before{content:"";position:absolute;left:104px;top:18px;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--az),var(--rx));box-shadow:0 0 12px rgba(139,92,255,.8)}
+.linha-t li span{color:#A9B5FF;font-weight:700;font-size:14px}
+.linha-t li b{padding-left:20px;font-weight:600}
 </style>
 </head>
 <body>
@@ -135,7 +173,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <header>
  <div class="wrap">
   <a class="logo" href="#topo"><span class="star"><svg><use href="#st"/></svg></span>Nexa IA</a>
-  <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#portfolio">Portfólio</a><a href="#time">Time de IA</a></nav>
+  <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#portfolio">Portfólio</a><a href="#cases">Cases</a><a href="#time">Time de IA</a><a href="#comecar">Começar</a></nav>
   <a class="btn pri" href="https://wa.me/5566992135933?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Nexa%20IA%20e%20quero%20saber%20mais" target="_blank" rel="noopener"><svg><use href="#zap"/></svg>Falar agora</a>
  </div>
 </header>
@@ -214,6 +252,46 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </div>
  </section>
 
+ <section class="wrap" id="cases">
+  <div class="reveal"><span class="kicker">Cases</span><h2>Como foi <em>na prática</em></h2><p class="sub">Do começo ao que está no ar hoje, contado passo a passo.</p></div>
+  <article class="glass case-g reveal">
+   <div class="lado">
+    <h3>F.R.S <em>Construções</em></h3>
+    <p style="margin-top:8px">Construtora de Primavera do Leste que vende e aluga casas.</p>
+    <h4>O desafio</h4>
+    <p>Mostrar as casas à venda e para alugar de um jeito fácil de ver no celular, e levar quem se interessa direto para uma visita.</p>
+    <h4>O que a Nexa fez</h4>
+    <ul><li>Logo nova da construtora</li><li>Site com endereço próprio, frsconstrucoes.com.br</li><li>App instalável com as casas, fotos e botão de agendar visita</li><li>Painel para a F.R.S cadastrar casas novas</li><li>Posts toda semana no Instagram com fotos reais das casas</li><li>Anúncio na região levando direto para a casa no site</li><li>Portal do cliente para aprovar posts e ver o relatório</li></ul>
+   </div>
+   <div class="lado">
+    <h4 style="margin-top:0">Linha do tempo</h4>
+    <ol class="linha-t">
+     <li><span>dez/2026</span><b>Logo nova, site e app criados</b></li>
+     <li><span>09/12</span><b>Instagram ligado ao time da Nexa</b></li>
+     <li><span>10/12</span><b>Primeiro anúncio no ar</b></li>
+     <li><span>14/12</span><b>Anúncio passa a levar direto para a casa no site</b></li>
+     <li><span>21/12</span><b>Site e app mudam para o Cloudflare</b></li>
+     <li><span>23/12</span><b>Portal do cliente criado</b></li>
+    </ol>
+    <a class="btn sec" style="margin-top:20px" href="https://frsconstrucoes.com.br" target="_blank" rel="noopener">Ver o site da F.R.S</a>
+   </div>
+  </article>
+  <article class="glass case-g reveal" style="margin-top:18px">
+   <div class="lado">
+    <h3>Chegô, <em>delivery de Poxoréu</em></h3>
+    <p style="margin-top:8px">App de delivery feito para a cidade, com lojas locais.</p>
+    <h4>O desafio</h4>
+    <p>Dar às lojas de Poxoréu um app de pedidos próprio da cidade, no estilo dos grandes apps.</p>
+    <h4>O que a Nexa fez</h4>
+    <ul><li>Nome, marca e identidade</li><li>App com lojas, cardápio, sacola e acompanhamento do pedido</li><li>Painel para as lojas</li><li>Instagram com a contagem para o lançamento</li></ul>
+   </div>
+   <div class="lado">
+    <h4 style="margin-top:0">Situação</h4>
+    <p>Lançamento em janeiro de 2027. Acompanhe em <a href="https://www.instagram.com/chego.appdelivery/" target="_blank" rel="noopener">@chego.appdelivery</a>.</p>
+   </div>
+  </article>
+ </section>
+
  <section class="wrap time" id="time">
   <div class="reveal"><span class="kicker">Time de IA</span><h2>Um time que <em>não para</em></h2><p class="sub">Por trás de cada cliente tem 9 agentes de inteligência artificial: um escreve, outro edita, outro estuda a concorrência, outro cuida dos anúncios. E uma pessoa de verdade, o Rodrigo, aprova tudo antes de ir pro ar.</p></div>
   <div class="agentes reveal" aria-label="Os 9 agentes do time">
@@ -229,6 +307,23 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </div>
  </section>
 
+
+ <section class="wrap form" id="comecar">
+  <div class="reveal"><span class="kicker">Cliente novo</span><h2>Vamos <em>começar?</em></h2><p class="sub">Conta um pouco do seu negócio. Quando você tocar em enviar, o WhatsApp abre com tudo escrito, e é só mandar.</p>
+   <ol class="passos-f"><li><b>1</b>Você preenche em 2 minutos.</li><li><b>2</b>O WhatsApp abre com a mensagem pronta para a Nexa.</li><li><b>3</b>A gente responde e marca uma conversa.</li></ol>
+   <p class="sub" style="font-size:15px">Logo e fotos você manda depois, na mesma conversa. Nunca coloque senha aqui.</p></div>
+  <form class="glass reveal" id="fNovo" novalidate>
+   <div class="dupla"><label>Seu nome<input id="fNome" autocomplete="name" required></label><label>Nome do negócio<input id="fEmpresa" autocomplete="organization" required></label></div>
+   <div class="dupla"><label>Cidade<select id="fCidade"><option>Primavera do Leste</option><option>Poxoréu</option><option>Campo Verde</option><option>Paranatinga</option><option>Santo Antônio do Leste</option><option>Outra cidade</option></select></label><label>Ramo do negócio<input id="fRamo" placeholder="Ex.: loja de roupas, restaurante, clínica"></label></div>
+   <label>Instagram ou site do negócio <small>se já tiver</small><input id="fRede" placeholder="@seunegocio"></label>
+   <fieldset><legend>O que você quer?</legend><div class="opcs" id="fServ"></div></fieldset>
+   <label>O que mais toma seu tempo ou te incomoda hoje?<textarea id="fDor" placeholder="Ex.: respondo as mesmas perguntas no WhatsApp o dia todo"></textarea></label>
+   <div class="dupla"><label>Para quando você precisa?<select id="fQuando"><option>O quanto antes</option><option>Neste mês</option><option>Nos próximos meses</option><option>Só estou pesquisando</option></select></label><label>Como conheceu a Nexa?<select id="fOrigem"><option>Instagram</option><option>Indicação</option><option>Google</option><option>Anúncio</option><option>Outro</option></select></label></div>
+   <label class="lgpd"><input type="checkbox" id="fLgpd">Concordo que a Nexa IA use estes dados só para responder ao meu pedido, como diz a LGPD (Lei 13.709/2018).</label>
+   <p class="erro" id="fErro" role="alert"></p>
+   <button class="btn pri" type="submit"><svg><use href="#zap"/></svg>Enviar pelo WhatsApp</button>
+  </form>
+ </section>
  <section class="wrap">
   <div class="glass cta reveal">
    <h2>Quer um desses<br><em>no seu negócio?</em></h2>
@@ -246,6 +341,21 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <script>
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+
+const SERV=["Site","App","Atendente IA no WhatsApp","Agenda online","App de pedidos","Painel de métricas","CRM","Vídeos e Reels","Instagram (social media)","Anúncios"];
+document.getElementById("fServ").innerHTML=SERV.map((t,i)=>`<label><input type="checkbox" id="fS${i}" value="${t}">${t}</label>`).join("");
+const $=i=>document.getElementById(i);
+$("fNovo").addEventListener("submit",e=>{e.preventDefault();
+ const v=i=>$(i).value.trim();const serv=SERV.filter((t,i)=>$("fS"+i).checked);
+ if(!v("fNome")||!v("fEmpresa")){$("fErro").textContent="Preencha seu nome e o nome do negócio.";return}
+ if(!serv.length){$("fErro").textContent="Marque pelo menos uma coisa que você quer.";return}
+ if(!$("fLgpd").checked){$("fErro").textContent="Para enviar, marque que concorda com o uso dos dados.";return}
+ $("fErro").textContent="";
+ const linhas=["Olá, Nexa! Quero começar 🚀","","*Nome:* "+v("fNome"),"*Negócio:* "+v("fEmpresa"),"*Cidade:* "+v("fCidade")];
+ if(v("fRamo"))linhas.push("*Ramo:* "+v("fRamo"));if(v("fRede"))linhas.push("*Instagram/site:* "+v("fRede"));
+ linhas.push("*Quero:* "+serv.join(", "));if(v("fDor"))linhas.push("*O que me toma tempo hoje:* "+v("fDor"));
+ linhas.push("*Para quando:* "+v("fQuando"),"*Conheci a Nexa por:* "+v("fOrigem"));
+ window.open("https://wa.me/5566992135933?text="+encodeURIComponent(linhas.join("\n")),"_blank","noopener")});
 </script>
 </body>
 </html>
