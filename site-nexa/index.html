@@ -196,6 +196,25 @@ em{background:none;-webkit-background-clip:border-box;background-clip:border-box
 .card:hover{box-shadow:0 34px 70px -26px rgba(0,0,0,.85),0 0 0 1px rgba(198,255,61,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 :focus-visible{outline-color:var(--lime)}
 .zap{background:#25D366}
+
+/* prévia ao vivo do time */
+.tv{margin-top:34px;padding:20px}
+.tv-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tv-ao{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9ef0c8}
+.tv-ao span{width:9px;height:9px;border-radius:50%;background:#34d399;animation:tvp 1.6s infinite}
+@keyframes tvp{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.tv-neg{font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.tv-ag{margin-top:16px}
+.tv-ag .ag{transition:border-color .3s,box-shadow .3s}
+.tv-ag .ag.on{border-color:var(--cor);box-shadow:0 0 22px -6px var(--cor)}
+.tv-ag .ag small .on{background:#6b7280}.tv-ag .ag.on small .on{background:#34d399}
+.tv-feed{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;min-height:180px}
+.tv-feed li{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:15.5px;animation:tve .45s ease}
+.tv-feed li b{color:var(--cor)}.tv-feed li small{display:block;color:var(--dim);font-size:14px}
+@keyframes tve{from{opacity:0;transform:translateY(-8px)}}
+.tv-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.tv-av{font-size:13.5px;color:#8d97c4;margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){.tv-feed li,.tv-ao span{animation:none}}
 </style>
 </head>
 <body>
@@ -208,7 +227,7 @@ em{background:none;-webkit-background-clip:border-box;background-clip:border-box
 <header>
  <div class="wrap">
   <a class="logo" href="#topo"><span class="star"><svg><use href="#st"/></svg></span>Nexa IA</a>
-  <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#portfolio">Portfólio</a><a href="#cases">Cases</a><a href="#time">Time de IA</a><a href="#comecar">Começar</a></nav>
+  <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="#como">Como funciona</a><a href="#portfolio">Portfólio</a><a href="#cases">Cases</a><a href="/agentes">Agentes ao vivo</a><a href="#comecar">Começar</a></nav>
   <a class="btn pri" href="https://wa.me/5566992135933?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Nexa%20IA%20e%20quero%20saber%20mais" target="_blank" rel="noopener"><svg><use href="#zap"/></svg>Falar agora</a>
  </div>
 </header>
@@ -328,17 +347,13 @@ em{background:none;-webkit-background-clip:border-box;background-clip:border-box
  </section>
 
  <section class="wrap time" id="time">
-  <div class="reveal"><span class="kicker">Time de IA</span><h2>Um time que <em>não para</em></h2><p class="sub">Por trás de cada cliente tem 9 agentes de inteligência artificial: um escreve, outro edita, outro estuda a concorrência, outro cuida dos anúncios. E uma pessoa de verdade, o Rodrigo, aprova tudo antes de ir pro ar.</p></div>
-  <div class="agentes reveal" aria-label="Os 9 agentes do time">
-   <div class="glass ag"><i>✍️</i>Copy<small><span class="on"></span>Textos e ganchos</small></div>
-   <div class="glass ag"><i>🎬</i>Editor<small><span class="on"></span>Vídeos e capas</small></div>
-   <div class="glass ag"><i>🧭</i>Estrategista<small><span class="on"></span>Concorrência</small></div>
-   <div class="glass ag"><i>📣</i>Tráfego<small><span class="on"></span>Anúncios</small></div>
-   <div class="glass ag"><i>📤</i>Publicador<small><span class="on"></span>Agenda de posts</small></div>
-   <div class="glass ag"><i>💻</i>Programador<small><span class="on"></span>Sites e apps</small></div>
-   <div class="glass ag"><i>📬</i>E-mail<small><span class="on"></span>Caixa de entrada</small></div>
-   <div class="glass ag"><i>🎯</i>Caçador<small><span class="on"></span>Novos contatos</small></div>
-   <div class="glass ag"><i>🤝</i>Gerente<small><span class="on"></span>Relatórios</small></div>
+  <div class="reveal"><span class="kicker">Time de IA · ao vivo</span><h2>Um time que <em>não para</em></h2><p class="sub">Por trás de cada cliente tem 11 agentes de inteligência artificial: um estuda a concorrência, outro escreve, outro edita, outro faz a arte, outro cuida dos anúncios. E uma pessoa de verdade, o Rodrigo, aprova tudo antes de ir pro ar.</p></div>
+  <div class="glass reveal tv" aria-label="Prévia dos agentes trabalhando (simulação)">
+   <div class="tv-top"><span class="tv-ao"><span></span>Simulação ao vivo</span><span class="tv-neg" id="tvNeg">Imobiliária</span></div>
+   <div class="agentes tv-ag" id="tvAg"></div>
+   <ul class="tv-feed" id="tvFeed" aria-live="polite"></ul>
+   <div class="tv-acts"><a class="btn pri" href="/agentes">Ver os agentes trabalhando</a><a class="btn sec" href="/agentes?negocio=restaurante">Ver num restaurante</a></div>
+   <p class="tv-av">Exemplo com negócio fictício. Nenhum dado de cliente aparece aqui.</p>
   </div>
  </section>
 
@@ -391,6 +406,18 @@ $("fNovo").addEventListener("submit",e=>{e.preventDefault();
  linhas.push("*Quero:* "+serv.join(", "));if(v("fDor"))linhas.push("*O que me toma tempo hoje:* "+v("fDor"));
  linhas.push("*Para quando:* "+v("fQuando"),"*Conheci a Nexa por:* "+v("fOrigem"));
  window.open("https://wa.me/5566992135933?text="+encodeURIComponent(linhas.join("\n")),"_blank","noopener")});
+</script>
+<script src="/agentes-sim.js"></script>
+<script>
+(function(){var S=window.NexaSim;if(!S)return;var box=document.getElementById("tvAg"),f=document.getElementById("tvFeed"),M=S.mapa,els={};
+S.agentes.forEach(function(a){var d=document.createElement("div");d.className="glass ag";d.style.setProperty("--cor",a.c);var i=document.createElement("i");i.textContent=a.e;var sm=document.createElement("small");var on=document.createElement("span");on.className="on";sm.append(on,document.createTextNode(a.s));d.append(i,document.createTextNode(a.n),sm);box.append(d);els[a.id]=d});
+var negs=Object.keys(S.negocios),k=0;
+S.ouvir(function(ev){var e=ev.estado||{};S.agentes.forEach(function(a){els[a.id].classList.toggle("on",e[a.id]&&e[a.id].st!=="livre")});
+ if(ev.item){var it=ev.item,a=M[it.ag];var li=document.createElement("li");li.style.setProperty("--cor",a.c);var b=document.createElement("b");b.textContent=a.e+" "+a.n;li.append(b,document.createTextNode(" · "+it.txt));if(it.out){var s=document.createElement("small");s.textContent="→ "+it.out;li.append(s)}f.prepend(li);while(f.children.length>3)f.lastChild.remove()}
+ if(ev.tipo==="aprovar"){setTimeout(function(){S.aprovar()},2200)}
+ if(ev.tipo==="aprovado"){k=(k+1)%negs.length;setTimeout(function(){S.trocar(negs[k]);document.getElementById("tvNeg").textContent=S.negocios[negs[k]].ic+" "+S.negocios[negs[k]].nome},2400)}});
+document.getElementById("tvNeg").textContent=S.negocios[negs[0]].ic+" "+S.negocios[negs[0]].nome;
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){S.iniciar(2800);io.disconnect()}});io.observe(box);})();
 </script>
 </body>
 </html>

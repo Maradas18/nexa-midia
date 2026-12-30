@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Veja o time de agentes da Nexa IA trabalhando | Nexa IA</title>
+<meta name="description" content="Simulação ao vivo do time de agentes de inteligência artificial da Nexa IA: escolha o seu tipo de negócio e veja cada agente trabalhando, do estudo da concorrência à publicação aprovada pelo dono.">
+<link rel="canonical" href="https://nexa-ia-site.maradasartesgraficas.workers.dev/agentes">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Nexa IA">
+<meta property="og:title" content="Veja o time de agentes da Nexa IA trabalhando">
+<meta property="og:description" content="Escolha o seu negócio e veja 11 agentes de IA trabalhando para ele, com o dono aprovando tudo.">
+<meta property="og:url" content="https://nexa-ia-site.maradasartesgraficas.workers.dev/agentes">
+<meta property="og:image" content="https://nexa-ia-site.maradasartesgraficas.workers.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png">
+<meta name="theme-color" content="#0B0D13">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0D13;--glass:rgba(22,25,38,.82);--ink:#F2F4FA;--dim:#AAB3CC;--az:#2F7BFF;--rx:#8B5CFF;--lime:#C6FF3D;--g:linear-gradient(100deg,#5FA0FF,#A77BFF)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:54px 54px;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60vw 60vw at 100% 0,rgba(139,92,255,.22),transparent 60%),radial-gradient(60vw 60vw at 0 100%,rgba(47,123,255,.2),transparent 60%)}
+main,header,footer{position:relative;z-index:1}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,7vw,76px)}
+h2{font-size:clamp(26px,4vw,40px)}
+em{font-family:Lora,Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.01em;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.sub{color:var(--dim);margin:14px 0 0;max-width:680px;font-size:18px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#B9C4FF;margin-bottom:16px}
+.kicker .dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 35%,rgba(255,255,255,0)),var(--glass);border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:16px;font-weight:800;text-decoration:none;font-size:17px;border:0;cursor:pointer;font-family:inherit;transition:transform .25s}
+.btn.pri{background:linear-gradient(110deg,var(--az),var(--rx));color:#fff;box-shadow:0 14px 40px -12px rgba(139,92,255,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.sec{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:22px;height:22px;flex:none;fill:currentColor}
+:focus-visible{outline:3px solid #6FB0FF;outline-offset:3px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(11,13,19,.72);border-bottom:1px solid rgba(255,255,255,.07)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;text-decoration:none}
+.marca img{width:34px;height:34px;border-radius:10px}
+header .btn{min-height:44px;font-size:15px;padding:0 16px}
+.hero{padding-block:clamp(28px,5vw,56px) 12px}
+.aviso{font-size:14px;color:#8d97c4;margin-top:10px}
+/* escolhas */
+.esc{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--ink);font:700 16px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:linear-gradient(110deg,rgba(47,123,255,.35),rgba(139,92,255,.35));border-color:rgba(167,123,255,.8)}
+.abas{display:inline-flex;gap:6px;padding:6px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-top:18px;flex-wrap:wrap}
+.aba{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:transparent;color:var(--dim);font:700 15px Inter,sans-serif;cursor:pointer}
+.aba[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff}
+.palco{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:900px){.palco{grid-template-columns:1fr}}
+@media(max-width:640px){.cartao{width:112px;margin:-30px 0 0 -56px;padding:8px}.cartao .t{font-size:12.5px;gap:6px}.cartao .t i{width:24px;height:24px;font-size:13px}.cartao .x,.cartao .bar{display:none}.cartao.frente{width:170px;margin-left:-85px}.cartao.frente .x{display:block;font-size:12px;height:32px}.cartao.frente .bar{display:block}.anel-cena{height:460px}}
+.vista{position:relative;min-height:520px;overflow:hidden;padding:18px}
+.vista[hidden]{display:none}
+/* painel 3D */
+.anel-cena{position:relative;height:500px}
+.anel{position:absolute;left:50%;top:55%;width:0;height:0}
+.cartao{position:absolute;width:168px;margin:-58px 0 0 -84px;padding:12px;border-radius:16px;background:rgba(20,24,36,.92);border:1px solid rgba(255,255,255,.12);cursor:pointer;will-change:transform;color:var(--ink);text-align:left;font:inherit}
+.cartao .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.cartao .t i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.07)}
+.cartao .x{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.35;height:34px;overflow:hidden}
+.cartao .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.cartao .bar b{display:block;height:100%;width:0;background:var(--cor,#4da3ff);transition:width 2.4s linear}
+.cartao.on{border-color:var(--cor);box-shadow:0 0 24px -6px var(--cor)}
+.cartao.on .bar b{width:100%}
+.cartao.esp{border-color:var(--lime);box-shadow:0 0 28px -6px var(--lime)}
+.orbe{position:absolute;left:50%;top:55%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9fc2ff,#2f6bff 45%,#1a2a6b 75%);box-shadow:0 0 60px rgba(77,124,255,.7),0 0 140px rgba(139,92,255,.35);animation:resp 3s ease-in-out infinite}
+.orbe::after{content:"JARVIS";position:absolute;top:132px;left:50%;transform:translateX(-50%);font:800 11px Inter;letter-spacing:.3em;color:#cfd6ff}
+@keyframes resp{50%{transform:scale(1.06)}}
+.fala{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(560px,92%);padding:10px 14px;border-radius:14px;background:rgba(12,14,22,.85);border:1px solid rgba(255,255,255,.1);font-size:14.5px;z-index:5}
+.fala b{display:inline-block;background:var(--lime);color:#0d1017;font-size:11px;letter-spacing:.2em;padding:2px 8px;border-radius:6px;margin-right:8px}
+/* escritório */
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mesa{position:relative;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.tela{height:64px;border-radius:10px;background:#0a0d16;border:1px solid rgba(255,255,255,.08);padding:8px;display:grid;gap:5px;align-content:start;overflow:hidden}
+.tela span{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);width:30%}
+.mesa.on .tela span{background:var(--cor);animation:digita 1.2s steps(6) infinite}
+.mesa.on .tela span:nth-child(2){animation-delay:.3s}.mesa.on .tela span:nth-child(3){animation-delay:.6s}
+@keyframes digita{0%{width:10%}100%{width:92%}}
+.mesa .q{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:15px}
+.mesa .q i{font-style:normal;font-size:22px}
+.mesa .s{font-size:12.5px;color:var(--dim);line-height:1.35;margin-top:4px;min-height:34px}
+.mesa.on{border-color:var(--cor)}
+.mesa.esp{border-color:var(--lime)}
+.balao{position:absolute;top:-10px;right:10px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--cor);color:#0d1017;opacity:0;transform:translateY(6px);transition:.3s}
+.mesa.on .balao{opacity:1;transform:none}
+.mesa.esp .balao{opacity:1;transform:none;background:var(--lime)}
+.papel{position:absolute;z-index:6;font-size:22px;pointer-events:none;transition:transform 1.1s cubic-bezier(.5,0,.3,1),opacity .3s}
+/* ao vivo */
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feed li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);animation:entra .45s ease}
+@keyframes entra{from{opacity:0;transform:translateY(-10px)}}
+.feed .av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.06);border:1px solid var(--cor)}
+.feed .l1{font-size:14px;color:var(--dim)}.feed .l1 b{color:var(--ink)}
+.feed .l2{font-size:15.5px;margin-top:2px}
+.feed .l3{font-size:14px;color:var(--cor);margin-top:4px;font-weight:600}
+/* lateral */
+.lado{display:grid;gap:14px}
+.box{padding:18px}
+.box h3{font-size:18px;margin:0 0 8px}
+.aprova p{margin:0 0 12px;color:var(--dim);font-size:15px}
+.aprova .peca{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(198,255,61,.5);font-size:15px;margin-bottom:12px}
+.aprova .btn{width:100%;background:var(--lime);color:#0d1017;box-shadow:none}
+.aprova .btn[disabled]{opacity:.45;cursor:default;transform:none}
+.cont{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cont b{display:block;font-size:26px;font-weight:900}.cont small{font-size:12px;color:var(--dim)}
+.cta{padding:22px;text-align:center}
+.cta .btn{width:100%;margin-top:12px}
+/* detalhe do agente */
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.fundo.abre{display:flex}
+.det{width:min(560px,100%);margin:0;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:700px){.fundo{align-items:center}.det{border-radius:24px}}
+.det .topo{display:flex;align-items:center;gap:12px}
+.det .topo i{font-style:normal;font-size:30px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--cor)}
+.det ul{padding-left:20px;color:var(--dim)}
+.det .agora{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:15px}
+.fechar{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+footer{padding:40px 0 60px;color:#8d97c4;font-size:14px;text-align:center}
+/* tema do site (repaginada 2026-12-23) */
+:root{--bg:#0D1017;--glass:rgba(23,27,39,.9);--ink:#F4F6FB;--dim:#9AA3BD;--az:#4D7CFF}
+body::before{background:radial-gradient(60vw 60vw at 100% 0,rgba(77,124,255,.26),transparent 60%),radial-gradient(55vw 55vw at 0 100%,rgba(198,255,61,.07),transparent 60%)}
+em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--lime);-webkit-text-fill-color:var(--lime)}
+.kicker{color:var(--lime)}
+.btn.pri{background:var(--lime);color:#0D1017;box-shadow:0 14px 36px -14px rgba(198,255,61,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.pri svg{fill:#0D1017}
+.chip[aria-pressed="true"]{background:rgba(198,255,61,.12);border-color:var(--lime)}
+:focus-visible{outline-color:var(--lime)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="zap" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></symbol></svg>
+<header><div class="wrap"><a class="marca" href="/"><img src="/icone-180.png" alt="">Nexa IA</a><a class="btn sec" href="/">Voltar ao site</a></div></header>
+<main>
+ <section class="wrap hero">
+  <span class="kicker"><span class="dot"></span>Simulação ao vivo</span>
+  <h1>Veja o time <em>trabalhando</em></h1>
+  <p class="sub">Escolha o seu tipo de negócio e acompanhe os 11 agentes de inteligência artificial da Nexa: um estuda a concorrência, outro escreve, outro edita, outro faz a arte. No fim, quem aprova é o dono.</p>
+  <div class="esc" id="esc" role="group" aria-label="Tipo de negócio"></div>
+  <p class="aviso">Exemplo com negócio fictício para mostrar como o time funciona. Nenhum dado de cliente aparece aqui.</p>
+ </section>
+ <section class="wrap" style="padding-bottom:40px">
+  <div class="abas" role="tablist" aria-label="Jeito de ver">
+   <button class="aba" role="tab" aria-selected="true" data-v="anel">Painel 3D</button>
+   <button class="aba" role="tab" aria-selected="false" data-v="escritorio">Escritório</button>
+   <button class="aba" role="tab" aria-selected="false" data-v="feed">Ao vivo</button>
+  </div>
+  <div class="palco">
+   <div>
+    <div class="glass vista" id="v-anel" role="tabpanel" aria-label="Painel 3D"><div class="anel-cena"><div class="fala" id="fala"><b>JARVIS</b><span></span></div><div class="orbe" aria-hidden="true"></div><div class="anel" id="anel"></div></div></div>
+    <div class="glass vista" id="v-escritorio" role="tabpanel" aria-label="Escritório" hidden><div class="mesas" id="mesas"></div></div>
+    <div class="glass vista" id="v-feed" role="tabpanel" aria-label="Ao vivo" hidden><ul class="feed" id="feed" aria-live="polite"></ul></div>
+   </div>
+   <aside class="lado">
+    <div class="glass box aprova"><h3>O dono aprova tudo</h3><p>Nada vai ao ar sem o seu ok. Quando a peça fica pronta, chega assim no seu celular:</p><div class="peca" id="peca">O time está preparando a próxima peça…</div><button class="btn" id="btAprovar" disabled>✓ Aprovar</button></div>
+    <div class="glass box"><h3>Agora no time</h3><div class="cont"><div><b id="cTrab">0</b><small>trabalhando</small></div><div><b id="cFeito">0</b><small>entregas</small></div><div><b>11</b><small>agentes</small></div></div></div>
+    <div class="glass cta"><h3>Quer um time desses?</h3><p class="sub" style="font-size:15px;margin-top:6px">A gente monta para o seu negócio, com você aprovando tudo pelo celular.</p><a class="btn pri" id="cta" href="https://wa.me/5566992135933" target="_blank" rel="noopener"><svg><use href="#zap"/></svg>Quero um time desses</a></div>
+   </aside>
+  </div>
+ </section>
+</main>
+<footer>Nexa IA · Primavera do Leste – MT · Simulação ilustrativa: os textos são exemplos, não resultados de clientes.</footer>
+<div class="fundo" id="fundo"><div class="glass det" role="dialog" aria-modal="true" aria-labelledby="dNome"><div class="topo"><i id="dIc"></i><div><h2 id="dNome" style="font-size:26px"></h2><div id="dPapel" style="color:var(--dim);font-size:15px"></div></div><button class="fechar" id="fechar" aria-label="Fechar">×</button></div><h3 style="font-size:16px;margin:18px 0 6px">O que ele faz</h3><ul id="dFaz"></ul><h3 style="font-size:16px;margin:14px 0 6px">Agora</h3><div class="agora" id="dAgora"></div></div></div>
+<script src="/agentes-sim.js"></script>
+<script>
+(function(){
+var S=window.NexaSim,$=function(id){return document.getElementById(id)},AG=S.agentes,M=S.mapa,feitos=0,ultimo=null;
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+/* escolha do negócio (pode vir no endereço: /agentes?negocio=restaurante) */
+var q=new URLSearchParams(location.search).get("negocio");
+Object.keys(S.negocios).forEach(function(k){var n=S.negocios[k],b=el("button","chip");b.type="button";b.dataset.k=k;b.setAttribute("aria-pressed","false");b.append(el("span",null,n.ic),el("span",null,n.nome));b.onclick=function(){escolher(k)};$("esc").append(b)});
+function escolher(k){document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===k))});feitos=0;S.trocar(k);cta()}
+function cta(){var n=S.negocios[S.negocio()].nome;$("cta").href="https://wa.me/5566992135933?text="+encodeURIComponent("Olá! Vi os agentes da Nexa IA trabalhando no site e quero um time desses para o meu negócio ("+n+").")}
+/* abas */
+document.querySelectorAll(".aba").forEach(function(b){b.onclick=function(){document.querySelectorAll(".aba").forEach(function(x){x.setAttribute("aria-selected",String(x===b))});["anel","escritorio","feed"].forEach(function(v){$("v-"+v).hidden=v!==b.dataset.v})}});
+/* painel 3D */
+var cards={},ang=0;function raios(){var w=$("v-anel").clientWidth||600;return {rx:Math.min(w*(w<500?.36:.38),300),ry:w<500?135:150}}
+AG.forEach(function(a,i){var c=el("button","cartao");c.type="button";c.style.setProperty("--cor",a.c);var t=el("div","t");var ic=el("i",null,a.e);t.append(ic,el("span",null,a.n));var x=el("div","x","De olho, pronto para a próxima");var bar=el("div","bar");bar.append(el("b"));c.append(t,x,bar);c.onclick=function(){abrir(a.id)};c.setAttribute("aria-label",a.n+": ver o que faz");$("anel").append(c);cards[a.id]={el:c,x:x,i:i}});
+function girar(){var n=AG.length,r=raios();AG.forEach(function(a,i){var th=(i/n)*Math.PI*2+ang,z=Math.cos(th),xx=Math.sin(th)*r.rx,y=z*r.ry;var c=cards[a.id].el,k=(z+1)/2;c.style.transform="translate("+xx.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+(.62+.38*k).toFixed(3)+")";c.style.zIndex=Math.round(k*100)+(k>.5?10:0);c.style.opacity=(.35+.65*k).toFixed(2);c.style.filter=k<.35?"blur(1px)":"none";c.classList.toggle("frente",k>.86)})}
+var arr=false,x0=0,a0=0;$("v-anel").addEventListener("pointerdown",function(e){arr=true;x0=e.clientX;a0=ang});addEventListener("pointerup",function(){arr=false});addEventListener("pointermove",function(e){if(arr){ang=a0+(e.clientX-x0)/220;girar()}});
+(function loop(){if(!arr&&!rm)ang+=.0026;girar();requestAnimationFrame(loop)})();
+/* escritório */
+var mesas={};AG.forEach(function(a){var m=el("button","mesa");m.type="button";m.style.setProperty("--cor",a.c);var tl=el("div","tela");tl.append(el("span"),el("span"),el("span"));var qq=el("div","q");qq.append(el("i",null,a.e),el("span",null,a.n));var s=el("div","s","De olho, pronto para a próxima");var bl=el("span","balao","trabalhando");m.append(bl,tl,qq,s);m.onclick=function(){abrir(a.id)};$("mesas").append(m);mesas[a.id]={el:m,s:s,b:bl}});
+function voar(de,para){if(rm||$("v-escritorio").hidden||!mesas[de]||!mesas[para])return;var v=$("v-escritorio").getBoundingClientRect(),r1=mesas[de].el.getBoundingClientRect(),r2=mesas[para].el.getBoundingClientRect();var p=el("div","papel","📄");p.style.left=(r1.left-v.left+r1.width/2-11)+"px";p.style.top=(r1.top-v.top+20)+"px";$("v-escritorio").append(p);requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.transform="translate("+(r2.left-r1.left)+"px,"+(r2.top-r1.top)+"px)"})});setTimeout(function(){p.style.opacity="0"},1100);setTimeout(function(){p.remove()},1500)}
+/* ao vivo */
+function linha(it){var a=M[it.ag]||{e:"•",n:"",c:"#4da3ff"};var li=el("li");li.style.setProperty("--cor",a.c);var av=el("div","av",a.e);var d=el("div");var l1=el("div","l1");var b=el("b",null,a.n);l1.append(b,document.createTextNode(" · "+it.h));d.append(l1,el("div","l2",it.txt));if(it.out)d.append(el("div","l3","→ "+it.out+(it.para&&M[it.para]?"  ·  passa para "+M[it.para].n:"")));li.append(av,d);return li}
+/* detalhe */
+var aberto=null;function abrir(id){var a=M[id];aberto=id;$("dIc").textContent=a.e;$("dIc").style.setProperty("--cor",a.c);$("dNome").textContent=a.n;$("dPapel").textContent=a.p;var u=$("dFaz");u.innerHTML="";a.faz.forEach(function(f){u.append(el("li",null,f))});$("dAgora").textContent=estadoAtual[id]?estadoAtual[id].tarefa:"";$("fundo").classList.add("abre");$("fechar").focus()}
+function fechar(){$("fundo").classList.remove("abre");aberto=null}
+$("fechar").onclick=fechar;$("fundo").onclick=function(e){if(e.target===$("fundo"))fechar()};addEventListener("keydown",function(e){if(e.key==="Escape")fechar()});
+$("btAprovar").onclick=function(){S.aprovar()};
+var estadoAtual={};
+S.ouvir(function(ev){estadoAtual=ev.estado||estadoAtual;var trab=0;
+ AG.forEach(function(a){var st=estadoAtual[a.id]||{st:"livre",tarefa:""};var c=cards[a.id],m=mesas[a.id];c.el.classList.toggle("on",st.st==="trabalhando");c.el.classList.toggle("esp",st.st==="esperando");c.x.textContent=st.tarefa;m.el.classList.toggle("on",st.st==="trabalhando");m.el.classList.toggle("esp",st.st==="esperando");m.s.textContent=st.tarefa;m.b.textContent=st.st==="esperando"?"esperando o dono":"trabalhando";if(st.st==="trabalhando")trab++});
+ $("cTrab").textContent=trab;
+ if(ev.tipo==="troca"){$("feed").innerHTML="";$("peca").textContent="O time está preparando a próxima peça…";$("btAprovar").disabled=true}
+ if(ev.item){var it=ev.item;$("feed").prepend(linha(it));while($("feed").children.length>14)$("feed").lastChild.remove();
+  $("fala").querySelector("span").textContent=(M[it.ag]?M[it.ag].n+": ":"")+it.txt;
+  if(ev.tipo==="passo"){feitos++;if(it.para)voar(it.ag,it.para)}
+  if(ev.tipo==="aprovar"){$("peca").textContent="📲 Tudo pronto. Posso publicar? ("+S.negocios[S.negocio()].nome+": Reels e carrossel da semana)";$("btAprovar").disabled=false}
+  if(ev.tipo==="aprovado"){feitos++;$("peca").textContent="✅ Aprovado. Publicado no melhor horário (simulação).";$("btAprovar").disabled=true}
+  $("cFeito").textContent=feitos}
+ if(aberto)$("dAgora").textContent=estadoAtual[aberto].tarefa});
+escolher(S.negocios[q]?q:"imobiliaria");S.iniciar(rm?4000:2600);
+})();
+</script>
+</body>
+</html>
