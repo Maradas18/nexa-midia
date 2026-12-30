@@ -59,6 +59,12 @@ button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparen
 <div id="mira" hidden><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="13"/><path d="M22 2v12M22 30v12M2 22h12M30 22h12"/></svg></div>
 <div id="painel"></div>
 <div id="carrega" role="status">Montando Primavera do Leste…</div>
+<script>
+{ const falha = (t) => { const c = document.getElementById('carrega'); if (c) c.innerHTML = '<p>' + t + '</p>'; }, volta = document.getElementById('voltar');
+  volta.onclick = () => parent !== window && parent.postMessage({ tipo: 'fechar' }, location.origin === 'null' ? '*' : location.origin);
+  const g = document.createElement('canvas').getContext('webgl2'); if (!g) falha('Este navegador não abre o mapa em 3D.<br>Tente pelo Chrome ou pelo Safari, atualizados.'); else g.getExtension('WEBGL_lose_context')?.loseContext();
+  addEventListener('error', (e) => { if (g) falha('O mapa não carregou.<br>Confira a internet e abra de novo.'); }, true); addEventListener('unhandledrejection', () => g && falha('O mapa não carregou.<br>Confira a internet e abra de novo.')); }
+</script>
 <script type="module" src="cidade.js"></script>
 </body>
 </html>
