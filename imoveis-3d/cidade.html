@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Primavera do Leste em 3D · Nexa Imóveis 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1017">
+<link rel="icon" href="img/icone.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:light;--marinho:#0D1017;--fundo:#1C2331;--ceu:#C3CADB;--lima:#C6FF3D;--sai:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#A9C4DD}
+body{font:16px/1.45 Inter,system-ui,sans-serif;color:#fff}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #7FA0FF;outline-offset:2px}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#rotulos>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lu{font-size:13px;font-weight:650;background:rgba(13,16,23,.82);border-radius:9px;padding:4px 9px}
+.ba{font-size:15px;font-weight:800;text-shadow:0 0 4px #0D1017,0 0 8px #0D1017,0 1px 2px #0D1017}
+.pino{pointer-events:auto;background:var(--lima);color:var(--marinho);border-radius:12px;padding:7px 13px;font-weight:800;font-size:15px;line-height:1.2;text-align:left;box-shadow:0 6px 20px rgba(8,10,16,.4);min-height:44px;z-index:3}
+.pino span{display:block;font-weight:600;font-size:13px}.pino::after{content:"";position:absolute;left:50%;bottom:-6px;width:13px;height:13px;background:var(--lima);transform:translateX(-50%) rotate(45deg)}
+#topo{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--sat)) 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:6}
+#topo>*{pointer-events:auto}
+.red{flex:none;background:rgba(13,16,23,.9);border-radius:14px;width:48px;height:48px;display:grid;place-items:center}
+.red svg,#lado svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#busca{flex:1;max-width:460px;position:relative}
+#q{width:100%;height:48px;border:0;border-radius:14px;padding:0 16px;font-size:16px;background:#fff;color:var(--marinho);box-shadow:0 4px 16px rgba(8,10,16,.25)}#q::placeholder{color:#55617A}
+#res{margin:6px 0 0;padding:6px;list-style:none;background:#fff;color:var(--marinho);border-radius:14px;max-height:46vh;overflow:auto;box-shadow:0 8px 24px rgba(8,10,16,.3)}
+#res button{width:100%;min-height:46px;text-align:left;padding:6px 12px;border-radius:10px;font-weight:650}#res button:hover,#res button:focus{background:#E9EEF8}#res small{display:block;font-weight:500;color:#4A5670;font-size:13px}#res p{margin:10px 12px;font-size:15px}
+#lado{position:fixed;right:12px;top:calc(72px + var(--sat));display:grid;gap:8px}
+#lado button{background:rgba(13,16,23,.9);width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:15px}
+#painel{position:fixed;left:0;right:0;bottom:0;background:var(--marinho);border-radius:20px 20px 0 0;padding:14px 14px calc(10px + var(--sai));box-shadow:0 -8px 30px rgba(8,10,16,.35)}
+#painel h1{margin:0;font-size:19px;line-height:1.2;font-weight:800}#painel p{margin:4px 0 0;font-size:15px;color:var(--ceu)}
+.lin{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--fundo);border-radius:13px;padding:4px;margin-top:12px}
+.seg button{min-height:46px;border-radius:10px;font-size:15px;font-weight:650;color:var(--ceu)}.seg button[aria-pressed=true]{background:var(--lima);color:var(--marinho)}
+.bt{background:var(--lima);color:var(--marinho);border-radius:12px;min-height:46px;padding:0 16px;font-weight:750;white-space:nowrap;flex:none}.bt.v{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #55627F}
+.ac{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ac .bt{flex:1}
+#lista{list-style:none;margin:10px 0 0;padding:0;max-height:38vh;overflow:auto;display:grid;gap:8px}
+#lista li{display:flex;gap:10px;align-items:center;background:var(--fundo);border-radius:14px;padding:8px}#lista img{width:64px;height:56px;object-fit:cover;border-radius:10px;flex:none}#lista div{flex:1}#lista b{display:block;font-size:15px;line-height:1.25}#lista span{font-size:13px;color:var(--ceu)}
+.rol{max-height:38vh;overflow:auto;margin-top:12px;overscroll-behavior:contain;padding-right:2px}.cam{display:grid;grid-template-columns:1.6fr 1fr .8fr;gap:8px;margin-top:8px;align-items:end}.cam:first-child{grid-template-columns:1fr 1fr auto;margin-top:0}.cam.dois{grid-template-columns:1fr 1fr}.cam label{font-size:13px;color:var(--ceu);font-weight:600;display:block}.cam input,.cam select{width:100%;height:46px;margin-top:4px;border:1.5px solid #46526C;border-radius:11px;background:var(--fundo);color:#fff;padding:0 10px;font-size:16px;font-weight:650}
+.gra{margin-top:14px}.gra b{display:block;font-size:32px;font-weight:900;line-height:1.05;letter-spacing:-.02em;color:var(--lima)}.gra span{font-size:15px;color:var(--ceu)}.rol dl{margin:12px 0 0}.rol dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2B3448;font-size:15px}.rol dt{color:var(--ceu)}.rol dd{margin:0;text-align:right;font-weight:700}#painel .av{color:#FFD27A;font-weight:600}#painel .nt{font-size:13px;color:#AAB3CC;margin-top:10px}.rot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-weight:800;font-size:18px}.rot small{font-size:13px;font-weight:500;color:var(--ceu)}input[type=range]{width:100%;height:36px;accent-color:var(--lima);margin:0}
+#cred{font-size:12px!important;color:#AAB3CC!important;margin-top:8px!important}#cred a{text-decoration:underline}
+#mira{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px;pointer-events:none}#mira svg{width:44px;height:44px;fill:none;stroke:var(--lima);stroke-width:3;filter:drop-shadow(0 1px 3px #000)}
+#carrega{position:fixed;inset:0;display:grid;place-items:center;background:var(--marinho);font-weight:650;text-align:center;padding:24px;transition:opacity .5s}
+@media(min-width:900px){#painel{left:16px;right:auto;bottom:16px;width:400px;border-radius:20px;padding-bottom:14px}#lado{right:16px}#topo{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Mapa 3D de Primavera do Leste"></canvas>
+<div id="rotulos"></div>
+<div id="topo"><button class="red" id="voltar" aria-label="Voltar para o app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div id="busca"><input id="q" type="search" placeholder="Buscar rua, bairro ou lugar" aria-label="Buscar rua, bairro ou lugar" autocomplete="off"><ul id="res" hidden></ul></div></div>
+<div id="lado"><button data-b="mais" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-b="menos" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-b="gira" aria-label="Girar o mapa"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 4v5h-5"/></svg></button><button data-b="cima" aria-label="Alternar vista de cima e inclinada" id="bCima">2D</button></div>
+<div id="mira" hidden><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="13"/><path d="M22 2v12M22 30v12M2 22h12M30 22h12"/></svg></div>
+<div id="painel"></div>
+<div id="carrega" role="status">Montando Primavera do Leste…</div>
+<script type="module" src="cidade.js"></script>
+</body>
+</html>

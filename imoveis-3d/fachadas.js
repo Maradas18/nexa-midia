@@ -1,0 +1,1 @@
+export const FACHADAS = { claro: ['#EDEAE4', '#8E949B', 'Off-white e cinza'], areia: ['#E3D3BB', '#7A5B41', 'Areia e madeira'], cinza: ['#C9CCD0', '#3C4046', 'Cinza e grafite'], branco: ['#F6F6F4', '#1F2226', 'Branco e preto'], projeto: ['#F3F1EC', '#4B4C4E', 'Branco e grafite'], neutro: ['#F2F1EE', '#8E949B', 'Branco e cinza'], terra: ['#D9A27C', '#F1E6D8', 'Terracota'] };

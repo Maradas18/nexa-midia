@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Imóvel em 3D · Nexa Imóveis 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1017">
+<link rel="icon" href="img/icone.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>
+:root{color-scheme:light;--marinho:#0D1017;--fundo:#1C2331;--azul:#4D7CFF;--ceu:#C3CADB;--lima:#C6FF3D;--sai:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#9DC1E8}
+body{font:16px/1.45 Inter,system-ui,sans-serif;color:#fff}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #7FA0FF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pino,.comodo{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;will-change:transform}
+.pino{background:#fff;color:var(--marinho);border-radius:12px;padding:8px 14px;font-weight:750;font-size:17px;line-height:1.15;text-align:left;box-shadow:0 6px 20px rgba(8,10,16,.35);min-height:44px}
+.pino span{display:block;font-weight:500;font-size:13px;color:#46526C}
+.pino::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.comodo{padding:12px 4px;font-size:13px;font-weight:650}
+.comodo span{display:block;background:#fff;color:var(--marinho);border-radius:20px;padding:4px 11px;box-shadow:0 2px 8px rgba(8,10,16,.35)}
+header{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--sat)) 14px 26px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;background:linear-gradient(rgba(8,10,16,.72),transparent)}
+header>*{pointer-events:auto}
+#marca{font-weight:800;font-size:17px;line-height:1.2;text-shadow:0 1px 8px rgba(8,10,16,.8)}#marca small{display:block;font-size:13px;font-weight:500}
+.redondo{flex:none;background:rgba(8,10,16,.78);border-radius:24px;min-height:44px;padding:0 16px;font-weight:650;display:inline-flex;align-items:center;gap:8px}
+#painel{position:fixed;left:0;right:0;bottom:0;background:var(--marinho);border-radius:20px 20px 0 0;padding:16px 16px calc(14px + var(--sai));box-shadow:0 -8px 30px rgba(8,10,16,.35)}
+#painel h1,#painel h2{margin:0;font-size:22px;line-height:1.15;font-weight:750;text-wrap:balance}
+#painel p{margin:6px 0 0;font-size:15px;color:var(--ceu)}
+.linha{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.preco,.bt{flex:none}.preco{font-size:24px;font-weight:800;white-space:nowrap;line-height:1.1}
+.ficha{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ceu)}
+#modos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0 0;background:var(--fundo);border-radius:14px;padding:4px}
+#modos button{min-height:56px;border-radius:11px;padding:6px 0;font-size:13px;font-weight:600;color:var(--ceu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:-.01em}
+#modos svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#modos button[aria-pressed=true]{background:var(--lima);color:var(--marinho)}
+#ctrl{margin-top:12px;min-height:58px}
+.rot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:650}
+.rot small{font-size:13px;font-weight:500;color:var(--ceu)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#46526C}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#46526C}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+.tocador{display:flex;gap:12px;align-items:center}.tocador>div{flex:1}
+.bt{background:#fff;color:var(--marinho);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bt.vaz{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #55627F}
+.acoes{display:flex;gap:8px;margin-top:12px}
+.zap{flex:1;background:var(--lima);color:var(--marinho);border-radius:12px;min-height:50px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;padding:0 12px}
+.aviso{font-size:13px!important;margin-top:10px!important;color:#AAB3CC!important}
+.barra{height:4px;background:#46526C;border-radius:2px;margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:var(--lima)}
+#foto{position:fixed;inset:0;background:rgba(8,10,16,.96);display:flex;flex-direction:column}
+#foto .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + var(--sat)) 14px 8px;font-weight:650}
+#trilho{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#trilho::-webkit-scrollbar{display:none}
+#trilho figure{flex:0 0 100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 10px;height:100%}
+#trilho img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+#foto .pe{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px calc(14px + var(--sai))}
+#carrega{position:fixed;inset:0;background:var(--marinho);display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;transition:opacity .5s}
+#carrega img{width:min(260px,70vw)}#carrega p{margin:0;max-width:34ch}
+#carrega.fim{opacity:0;pointer-events:none}
+@media(max-width:379px){.ficha{font-size:14px;gap:2px 10px}#painel h2{font-size:19px}.preco{font-size:21px}#modos button{font-size:12px}}
+@media(max-height:700px){#modos{margin-top:10px}#modos button{min-height:50px}#ctrl{margin-top:8px;min-height:50px}#ctrl p{font-size:14px;line-height:1.3}.acoes{margin-top:8px}.zap{min-height:46px}}
+@media(min-width:860px){
+ #painel{left:20px;right:auto;bottom:20px;width:430px;border-radius:20px}
+ header{padding-left:24px;padding-right:24px}#marca{font-size:20px}
+}
+@media(max-height:520px){#painel{left:auto;right:0;top:0;width:min(380px,46vw);border-radius:20px 0 0 20px;overflow-y:auto}header{right:min(380px,46vw)}}
+#carrega .fechar{margin-top:8px}
+#joy{position:fixed;left:18px;bottom:calc(var(--pn,250px) + 16px);width:104px;height:104px;border-radius:50%;background:rgba(8,10,16,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);touch-action:none;display:none;place-items:center}
+#joy i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);pointer-events:none}
+@media(pointer:coarse){body.andando #joy{display:grid}}
+#dica{position:fixed;left:50%;top:calc(74px + var(--sat));transform:translateX(-50%);background:rgba(8,10,16,.82);border-radius:14px;padding:10px 16px;font-size:15px;font-weight:600;text-align:center;width:max-content;max-width:min(420px,88vw)}
+#dica{pointer-events:none}#dica button{pointer-events:auto}#dica b{font-size:20px}#dica button{background:#fff;color:var(--marinho);border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;margin-left:10px}
+body.andando #painel>.linha,body.andando #painel>.ficha,body.andando .acoes{display:none}body.andando #painel{padding-top:10px}body.andando #modos{display:none}body.andando #ctrl{margin-top:0}
+.onde{font-size:18px;font-weight:750;line-height:1.2}.onde small{display:block;font-size:13px;font-weight:500;color:var(--ceu)}
+.peq{min-height:44px;padding:0 14px;font-size:14px}.bt[aria-pressed=true]{background:var(--lima);color:var(--marinho);box-shadow:none}
+#chips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none;position:relative}#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--fundo);font-size:14px;font-weight:600;white-space:nowrap}#chips button[aria-pressed=true]{background:#fff;color:var(--marinho)}
+#mais{margin-top:12px}.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.alt{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:22px}.alt small{font-size:14px;font-weight:500;color:var(--ceu)}
+body.capa #joy,body.capa #dica,.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.capa #painel,body.capa header,body.capa #rotulos{display:none}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Maquete 3D. Arraste para girar e use dois dedos para aproximar."></canvas>
+<div id="rotulos"></div>
+<header>
+  <span id="marca"></span>
+  <button class="redondo" id="voltar">Fechar</button>
+</header>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="dica" role="status" hidden></div>
+<section id="painel" aria-live="polite"></section>
+<div id="foto" role="dialog" aria-modal="true" aria-label="Fotos reais da casa" hidden>
+  <div class="topo"><span id="legenda"></span><button class="redondo" id="fechar">Fechar</button></div>
+  <div id="trilho" tabindex="0"></div>
+  <div class="pe"><button class="bt vaz" id="ant">Anterior</button><span id="conta"></span><button class="bt" id="prox">Próxima</button></div>
+</div>
+<div id="carrega"><img src="img/logo.svg" alt="Nexa Imóveis 3D"><p id="msg">Montando a maquete…</p></div>
+<script type="module">
+window.falhou = () => { document.getElementById('msg').textContent = 'Este aparelho não conseguiu abrir a maquete 3D. Feche esta tela para ver as fotos e os dados do imóvel.'; };
+import('./ver.js').catch(e => { console.error(e); falhou(); });
+</script>
+</body>
+</html>
