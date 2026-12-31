@@ -3,14 +3,15 @@ import * as THREE from 'three';
 
 const LT = new THREE.TextureLoader(), cache = {}, filas = [];
 const tex = (nome, dado) => cache[nome] ||= (() => { let ok; filas.push(new Promise(r => ok = r)); const t = LT.load(`./tex/${nome}.webp`, ok, undefined, ok); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (!dado) t.colorSpace = THREE.SRGBColorSpace; return t; })();
+export { tex };
 export const prontas = () => Promise.all(filas);
 
 // sombra de contato: mapa visto de cima, com paredes e móveis borrados (1 = casa, 0 = nada)
 const vazio = new THREE.DataTexture(new Uint8Array(4), 1, 1); vazio.needsUpdate = true;
-export const contato = { uAO: { value: vazio }, uAOc: { value: new THREE.Vector4(0, 0, 1, 1) }, uAOk: { value: 1 }, uTeto: { value: 3 }, uBase: { value: 0 }, uDia: { value: 1 } };
+export const contato = { uAO: { value: vazio }, uAOc: { value: new THREE.Vector4(0, 0, 1, 1) }, uAOk: { value: 1 }, uTeto: { value: 3 }, uBase: { value: 0 }, uDia: { value: 1 }, uPint: { value: 1 }, uInt: { value: new THREE.Color('#EFEAE0') } };
 export function fazContato({ x0, x1, z0, z1, paredes, moveis, dentro = [], janelas = [], teto }) {
   const k = 10, w = Math.ceil((x1 - x0) * k), h = Math.ceil((z1 - z0) * k), A = new Float32Array(w * h), B = new Float32Array(w * h), C = new Float32Array(w * h);
-  const pinta = (M, [a, b, c, d]) => { for (let j = Math.max(0, Math.round((c - z0) * k)); j < Math.min(h, Math.max(Math.round((c - z0) * k) + 1, Math.round((d - z0) * k))); j++) for (let i = Math.max(0, Math.round((a - x0) * k)); i < Math.min(w, Math.max(Math.round((a - x0) * k) + 1, Math.round((b - x0) * k))); i++) M[j * w + i] = 1; };
+  const pinta = (M, [a, b, c, d, v = 1]) => { for (let j = Math.max(0, Math.round((c - z0) * k)); j < Math.min(h, Math.max(Math.round((c - z0) * k) + 1, Math.round((d - z0) * k))); j++) for (let i = Math.max(0, Math.round((a - x0) * k)); i < Math.min(w, Math.max(Math.round((a - x0) * k) + 1, Math.round((b - x0) * k))); i++) M[j * w + i] = v; };
   paredes.forEach(p => pinta(A, p)); moveis.forEach(p => pinta(B, p)); dentro.forEach(p => pinta(C, p));
   const borra = (M, r) => { for (let v = 0; v < 3; v++) for (const [n, m, pn, pm] of [[w, h, 1, w], [h, w, w, 1]]) { const l = new Float32Array(n); for (let j = 0; j < m; j++) { let s = 0; for (let i = -r; i < n; i++) { if (i + r < n) s += M[j * pm + (i + r) * pn]; if (i - r - 1 >= 0) s -= M[j * pm + (i - r - 1) * pn]; if (i >= 0) l[i] = s / (2 * r + 1); } for (let i = 0; i < n; i++) M[j * pm + i * pn] = l[i]; } } };
   // claridade: cada ponto do chão soma as janelas que enxerga
@@ -33,7 +34,7 @@ export function real(o, { m = 1, gira = false, ao = 0, uv = false, extra } = {})
       #ifdef USE_INSTANCING
         q=instanceMatrix*q; nn=mat3(instanceMatrix)*nn;
       #endif
-      vMP=(modelMatrix*q).xyz; vMN=normalize(mat3(modelMatrix)*nn); vec3 a=abs(vMN); vec2 u=a.y>.55?vec2(vMP.x,-vMP.z):(a.x>a.z?vec2(vMP.z,vMP.y):vMP.xy); u${gira ? '=u.yx' : ''}; u/=${m.toFixed(3)};
+      vMP=(modelMatrix*q).xyz; vMN=normalize(mat3(modelMatrix)*nn); vec3 a=abs(vMN); vec2 u=a.y>.55?vec2(vMP.x,-vMP.z):(a.x>a.z?vec2(vMP.z,vMP.y):vMP.xy); u${gira ? '=u.yx' : ''}; ${uv === 'm' ? `u=${gira ? 'uv.yx' : 'uv'};` : ''} u/=${m.toFixed(3)};
       #if defined(USE_MAP) && !defined(UV_PROPRIO)
         vMapUv=u;
       #endif
@@ -41,16 +42,19 @@ export function real(o, { m = 1, gira = false, ao = 0, uv = false, extra } = {})
         vNormalMapUv=u;
       #endif
       }`);
-    s.fragmentShader = 'varying vec3 vMP; varying vec3 vMN; uniform sampler2D uAO; uniform vec4 uAOc; uniform float uAOk,uTeto,uBase,uDia;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      ${ao ? `{ vec3 nM=normalize(vMN)*(gl_FrontFacing?1.:-1.); vec2 pq=(vMP.xz+nM.xz*.16-uAOc.xy)*uAOc.zw; vec4 s2=texture2D(uAO,pq); float yy=vMP.y-uBase; if(pq.x<0.||pq.y<0.||pq.x>1.||pq.y>1.) s2=vec4(0.); float k=1.;
+    s.fragmentShader = 'varying vec3 vMP; varying vec3 vMN; uniform sampler2D uAO; uniform vec4 uAOc; uniform float uAOk,uTeto,uBase,uDia,uPint; uniform vec3 uInt;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      ${ao ? `{ vec3 nM=normalize(vMN)*(gl_FrontFacing?1.:-1.); vec2 pq=(vMP.xz+nM.xz*.16-uAOc.xy)*uAOc.zw; vec4 s2=texture2D(uAO,pq); float yy=vMP.y-uBase; if(pq.x<0.||pq.y<0.||pq.x>1.||pq.y>1.) s2=vec4(0.); float k=1.; ${ao === 2 ? 'if(s2.b>.85&&abs(nM.y)<.5) diffuseColor.rgb=mix(diffuseColor.rgb,uInt,uPint);' : ''}
         ${ao === 1 ? 'k-=.5*smoothstep(0.,.55,s2.r)+.38*s2.g;' : ao === 3 ? 'k-=.3*smoothstep(0.,.55,s2.r);' : ao === 4 ? '' : 'if(abs(nM.y)<.5){ k-=.34*smoothstep(.5,.95,s2.r); k*=1.-.26*exp(-max(yy-.12,0.)/.16); k*=1.-.2*exp(-abs(uTeto-yy)/.14)*step(yy,uTeto)*s2.b; }'}
         if(s2.b>.5) k*=mix(1.,.6+.62*s2.a,uDia);
         diffuseColor.rgb*=mix(1.,k,uAOk); }` : ''}`);
     extra?.(s);
   };
-  if (uv) M.defines = { ...M.defines, UV_PROPRIO: 1 };
+  if (uv === true) M.defines = { ...M.defines, UV_PROPRIO: 1 };
   M.customProgramCacheKey = () => [m, gira, ao, uv, extra ? extra.toString().length : 0].join(); return M;
 }
+
+// luz do cômodo (mapa de janelas) para materiais que vêm prontos nos móveis escaneados
+export function vesteLuz(M) { M.onBeforeCompile = (s) => { Object.assign(s.uniforms, contato); s.vertexShader = 'varying vec3 vMP;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n { vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n q=instanceMatrix*q;\n#endif\n vMP=(modelMatrix*q).xyz; }'); s.fragmentShader = 'varying vec3 vMP; uniform sampler2D uAO; uniform vec4 uAOc; uniform float uAOk,uDia;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec4 s2=texture2D(uAO,(vMP.xz-uAOc.xy)*uAOc.zw); if(s2.b>.5) diffuseColor.rgb*=mix(1.,mix(1.,.6+.62*s2.a,uDia),uAOk); }'); }; M.customProgramCacheKey = () => 'luz'; return M; }
 
 // tijolo > reboco > pintura e topo azul no corte
 export const parede = (c, u) => real({ color: c, roughness: .9, relevo: 'parede_n', forca: .28 }, { m: .7, ao: 2, extra: (s) => {

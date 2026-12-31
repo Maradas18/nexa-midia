@@ -1,6 +1,8 @@
 // Casa do Pioneiro. Medidas aproximadas, tiradas das fotos (sem planta).
 // x = largura do lote (0 a 12), y = altura, d = profundidade a partir do muro da frente (0 a 25).
 import * as THREE from 'three';
+import { acervo } from './moveis.js';
+import { decora, luzesTeto } from './decora.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { real, parede as paredeR, copa, folhagem, espalha, fazCarro } from './real.js';
 
@@ -19,6 +21,10 @@ export const brita = (rx, ry, tons = ['#8f8b85', '#77736e', '#a8a39b', '#625f5b'
   for (let i = 0; i < 2600; i++) { g.fillStyle = tons[i % tons.length]; g.beginPath(); g.ellipse(Math.random() * n, Math.random() * n, 1 + Math.random() * 2.4, 1 + Math.random() * 1.8, Math.random() * 3, 0, 7); g.fill(); }
 }, rx, ry);
 
+// divisão da casa do Pioneiro no mesmo formato das plantas (y = 17,5 menos a profundidade)
+const CS = [{ t: 'garagem', x: .075, y: 6.925, l: 3.2, p: 5.5 }, { t: 'sala', x: 3.275, y: 7.5, l: 3.2, p: 4.925, lado: 'W' }, { t: 'churrasco', foco: [.6, -12.6], ocupa: [[.1, .85, -13.95, -11], [2.15, 3.05, -11.65, -10.75]], x: .075, y: 3.425, l: 3.2, p: 3.5 }, { t: 'servico', foco: [.6, -14.8], ocupa: [[.1, .9, -15.05, -14.35], [2.45, 3.2, -16.3, -15.2]], x: .075, y: .075, l: 3.2, p: 3.35 }, { t: 'quarto', x: 6.475, y: 9.025, l: 3.35, p: 3.4 }, { t: 'banheiro', x: 6.475, y: 7.525, l: 3.35, p: 1.5 }, { t: 'quarto', x: 6.475, y: 4.025, l: 3.35, p: 3.5 }, { t: 'suite', x: 5.275, y: .075, l: 4.55, p: 3.95 }, { t: 'banheiro', x: 3.275, y: .075, l: 2, p: 3.95 }, { t: 'jantar', x: 3.275, y: 4.025, l: 3.2, p: 3.475 }];
+const VAOS = [['h', 12.425, 4.85, 1.7, 'janela'], ['h', 12.425, 8, 1, 'janela'], ['v', 9.825, 8.35, .7, 'basc'], ['v', 9.825, 5.95, 1.5, 'janela'], ['v', 9.825, 2.15, 1.5, 'janela'], ['h', .075, 1.675, 2.75, 'vidro'], ['h', .075, 4.25, .7, 'basc'], ['v', 3.275, 10.875, 1.05, 'entrada'], ['v', 3.275, 5.5, 2.2, 'aberto'], ['h', 6.925, 1.65, 1.9, 'vidro'], ['h', 3.425, 1.55, 1.9, 'livre'], ['v', 6.475, 9.8, .8, 'porta'], ['v', 6.475, 8.325, .75, 'porta'], ['v', 6.475, 6.8, .8, 'porta'], ['h', 4.025, 5.9, .8, 'porta'], ['v', 5.275, 2.525, .75, 'porta'], ['h', 7.5, 4.875, 3.2, 'livre']].map(([dir, c, m, l, k]) => ({ dir, c, m, l, k }));
+
 export function criarCasa() {
   const grupo = new THREE.Group();
   const u = { tij: { value: 0 }, reb: { value: 0 }, corte: { value: 0 } };
@@ -28,7 +34,7 @@ export function criarCasa() {
   const M = {
     par: parede('#EDEAE4'), cinza: parede('#8E949B'), muro: parede('#B9C0C9'), escuro: parede('#3A3B3D'),
     preto: cor('#17181A', .45, .5), porta: real({ color: '#8A5234', mapa: 'veio', roughness: .45 }, { m: .8, gira: true }), madeira: real({ color: '#C08F5C', mapa: 'veio', roughness: .5 }, { m: .8, gira: true }), granito: cor('#1D1E20', .18, .1),
-    branco: cor('#FFFFFF', .35), laje: cor('#F4F4F2', .9), telha: real({ mapa: 'telha', relevo: 'telha_n', roughness: .9 }, { m: 1.06 }), concreto: real({ mapa: 'concreto', relevo: 'concreto_n', forca: .6, roughness: .9 }, { m: 2.4 }),
+    branco: cor('#FFFFFF', .35), laje: cor('#F4F4F2', .9, 0, { emissive: '#FFF3E4', emissiveIntensity: 0 }), telha: real({ mapa: 'telha', relevo: 'telha_n', roughness: .9 }, { m: 1.06 }), concreto: real({ mapa: 'concreto', relevo: 'concreto_n', forca: .6, roughness: .9 }, { m: 2.4 }),
     vidro: cor('#8FA3AE', .03, 1, { transparent: true, opacity: .5, depthWrite: false, emissive: '#FFB765', emissiveIntensity: 0 }),
     box: cor('#BFD6DE', .05, .1, { transparent: true, opacity: .3, depthWrite: false }),
     led: new THREE.MeshStandardMaterial({ color: '#FFF3DC', emissive: '#FFC56B', emissiveIntensity: .9 }),
@@ -38,10 +44,7 @@ export function criarCasa() {
     planta: cor('#4C7A35', .95),
   };
   M.piso = real({ mapa: 'porcelanato', relevo: 'porcelanato_n', forca: .4, roughness: .2 }, { m: 1.8 });
-  M.marmore = cor('#FFFFFF', .25, 0, { map: textura(256, (g, n) => {
-    g.fillStyle = '#F5F5F3'; g.fillRect(0, 0, n, n); g.strokeStyle = 'rgba(120,122,128,.45)';
-    for (let i = 0; i < 9; i++) { g.lineWidth = .6 + Math.random() * 1.6; g.beginPath(); let x = Math.random() * n, y = 0; g.moveTo(x, y); while (y < n) { x += Math.random() * 40 - 14; y += 14 + Math.random() * 24; g.lineTo(x, y); } g.stroke(); }
-  }) });
+  M.marmore = real({ mapa: 'marmore', roughness: .18 }, { m: 1.7 });
   M.amadeirado = real({ color: '#8C6239', mapa: 'veio', roughness: .5 }, { m: .8 });
 
   const partes = { casa: [], muro: [], telhado: [] };
@@ -130,12 +133,12 @@ export function criarCasa() {
   bloco(.8, .83, 1.13, 1.67, 11.28, 11.82, cor('#8A3F22', .95, 0, { emissive: '#FF6A1F', emissiveIntensity: .06 }), fixos, 'casa');
   bloco(.15, .75, .86, .92, 12.1, 13.95, M.granito, fixos, 'casa'); bloco(.152, .17, .92, 3, 12.1, 13.95, M.marmore, fixos, 'casa');
   bloco(.17, .7, .12, .86, 12.15, 13.9, M.tecido2, fixos, 'casa');
-  const banheiro = (x0, x1, d0, d1, pia, vaso) => {
-    bloco(x1 - .02, x1, .12, 3, d0, d1, M.marmore, fixos, 'casa'); bloco(x0, x1, .12, 3, d1 - .02, d1, M.marmore, fixos, 'casa');
-    macio(.75, .22, .45, pia[0], .72, pia[1], M.concreto, fixos, .03); macio(.36, .38, .55, vaso[0], .13, vaso[1], M.branco, fixos, .12);
+  const banheiro = (x0, x1, d0, d1, pia, vaso, esq) => {
+    bloco(esq ? x0 : x1 - .02, esq ? x0 + .02 : x1, .12, 3, d0, d1, M.marmore, fixos, 'casa'); bloco(x0, x1, .12, 3, d1 - .02, d1, M.marmore, fixos, 'casa');
+    if (!acervo.ok) macio(.75, .22, .45, pia[0], .72, pia[1], M.concreto, fixos, .03),  macio(.36, .38, .55, vaso[0], .13, vaso[1], M.branco, fixos, .12);
   };
-  banheiro(6.55, 9.75, 8.55, 9.9, [7.5, 9.6], [8.3, 9.55]); bloco(8.8, 8.83, .13, 2, 8.55, 9.88, M.box, fixos, 'casa');
-  banheiro(3.35, 5.2, 13.55, 17.35, [3.8, 14.6], [3.7, 15.5]); bloco(3.35, 5.18, .13, 2, 16.2, 16.23, M.box, fixos, 'casa');
+  banheiro(6.55, 9.75, 8.55, 9.9, [7.5, 9.6], [8.3, 9.55]); if (!acervo.ok) bloco(8.8, 8.83, .13, 2, 8.55, 9.88, M.box, fixos, 'casa');
+  banheiro(3.35, 5.2, 13.55, 17.35, [3.8, 14.6], [3.7, 15.5], true); if (!acervo.ok) bloco(3.35, 5.18, .13, 2, 16.2, 16.23, M.box, fixos, 'casa');
   bloco(2.5, 3.18, .84, .9, 15.2, 16.3, M.granito, fixos, 'casa'); bloco(3.17, 3.195, .8, 1.5, 15.1, 16.4, M.branco, fixos, 'casa');
 
   // ---------- telhado e platibanda
@@ -171,6 +174,12 @@ export function criarCasa() {
   // ---------- móveis (só para dar noção de espaço)
   const moveis = new THREE.Group(); grupo.add(moveis);
   const mv = (...a) => macio(...a.slice(0, 7), moveis, a[7]);
+  let deco = null; const decor = new THREE.Group(); moveis.add(decor);
+  if (acervo.ok) {
+    deco = decora({ cs: CS, vaos: VAOS, X: (x) => x, D: (y) => 17.5 - y, H: 3, M: { tela: M.preto, box: M.box }, moveis, decor, partes, teto: telhado });
+    for (const v of VAOS) if (v.k === 'janela') for (const s of [-1, 1]) { const w = v.l * .3 + .16, m = v.m + s * (v.l / 2 - w / 2 + .28), alt = 2.3, dd = v.c > 9 && v.dir === 'v' ? -1 : v.dir === 'h' && v.c > 12 ? -1 : 1, c = v.dir === 'h' ? deco.cortina(m, v.c - 17.5 + dd * .16, w, 0, alt) : deco.cortina(v.c + dd * .16, m - 17.5, w, Math.PI / 2, alt); partes.casa.push({ m: c, y0: .13, y1: .13 + alt }); }
+    deco.solto('torneira', .22, .92, -13.1, Math.PI / 2); deco.solto('pia', .5, .922, -13.1, Math.PI / 2); deco.solto('suculenta', .35, .92, -13.7, 1); deco.solto('tabua', .5, .92, -12.45, .3); deco.solto('lavadora', .5, .13, -14.7, Math.PI / 2); deco.solto('poltrona_m', 2.6, .13, -11.2, -2.4);
+  } else {
   const F = .13;
   mv(2.1, .02, 2.8, 4.95, F, 8.4, M.tapete, .01);
   mv(.9, .42, 2.3, 3.85, F, 8.5, M.tecido, .12); mv(.26, .8, 2.3, 3.5, F, 8.5, M.tecido, .1); mv(.9, .62, .24, 3.85, F, 7.35, M.tecido, .1); mv(.9, .62, .24, 3.85, F, 9.65, M.tecido, .1);
@@ -184,6 +193,8 @@ export function criarCasa() {
   mv(.55, 2.1, 1.8, 6.85, F, 6.1, M.branco, .02); mv(.55, 2.1, 1.7, 6.85, F, 12.4, M.branco, .02); mv(2.2, 2.1, .5, 8.55, F, 13.85, M.branco, .02);
   mv(.7, .85, .65, 2.8, F, 14.6, M.branco, .05); mv(1.5, .06, .8, 1.6, F + .72, 12.9, M.granito, .02).visible = false;
   for (const [x, d] of [[2.8, 17], [5.95, 5.6]]) { mv(.32, .4, .32, x, F, d, M.concreto, .05); espalha(copa(34, 1.1, .9), folhagem('#e6f0d0'), [[x, .95, -d, .36, .46, .36, 1, '#b7cc94']], moveis); }
+
+  }
 
   // carro na garagem
   const carro = new THREE.Group(); grupo.add(carro);
@@ -203,7 +214,7 @@ export function criarCasa() {
   canteiro.visible = false;
 
   // luzes de dentro (sempre criadas, só muda a força)
-  const luzes = [[4.9, 2.6, 8.5, 9], [1.7, 2.5, 12.6, 8], [7.8, 2.5, 15.4, 7], [1.7, 2.4, 7, 8]].map(([x, y, d, a]) => { const l = new THREE.PointLight('#FFD3A0', 0, a, 1.6); l.position.set(x, y, -d); grupo.add(l); return l; });
+const { luzes, poeLuz } = luzesTeto(CS.map((c, i) => ({ i, x: c.x + c.l / 2, z: c.y + c.p / 2 - 17.5, a: Math.sqrt(c.l * c.p) })), 3, grupo);
 
   // ---------- controles
   const ALT = 3;
@@ -214,11 +225,11 @@ export function criarCasa() {
   const folhas = folhas3.map(piv => { const c = new THREE.Box3().setFromObject(piv).getCenter(new THREE.Vector3()); return { piv, ab: piv === entrada ? -1.45 : piv.rotation.y || .9, ent: piv === entrada, x: c.x - 6, z: c.z }; });
   telhado.name = 'telhado';
   const api = {
-    folhas, grupo, M, moveis, carro,
+    folhas, grupo, M, moveis, carro, luzes, poeLuz, pe: 3, cs: CS, desenho: CS.map(c => [[c.x, c.y], [c.x + c.l, c.y], [c.x + c.l, c.y + c.p], [c.x, c.y + c.p]].map(([a, b]) => [a - 6, b - 17.5])), estilo: deco && ((n) => deco.estilo(n)), cenas: deco?.cenas.map(c => ({ ...c, de: [c.de[0] - 6, c.de[1]], ate: [c.ate[0] - 6, c.ate[1]], alvo: [c.alvo[0] - 6, c.alvo[1]] })), forca: (l) => 12.5 * (l.userData.e || 1) * Math.max(api.noite || 0, api.dentro ? .3 : 0),
     setCorte(k) { // 0 = casa inteira, 1 = aberta por cima
       const h = THREE.MathUtils.lerp(ALT, 1.5, faixa(k, .45, 1));
       setAltura('casa', h); setAltura('muro', THREE.MathUtils.lerp(3, .9, faixa(k, .3, 1)));
-      telhado.position.y = 14 * k * k; telhado.visible = k < .75; u.corte.value = faixa(k, .6, 1);
+      telhado.position.y = 14 * k * k; telhado.visible = k < .75; decor.visible = k < .02; u.corte.value = faixa(k, .6, 1);
     },
     setObra(p) { // 0 = terreno, 1 = pronta
       const pronta = p >= .999;
@@ -233,7 +244,7 @@ export function criarCasa() {
     },
     setNoite(n) {
       M.vidro.emissiveIntensity = .28 * n; M.vidro.opacity = this.dentro ? .16 : .5 - .2 * n; M.led.emissiveIntensity = .9 + 1.6 * n; M.spot.emissiveIntensity = .5 + 2.6 * n;
-      api.noite = n; luzes.forEach(l => { l.intensity = 13 * Math.max(n, api.dentro ? .32 : 0); });
+      api.noite = n; luzes.forEach(l => { l.intensity = api.forca(l); }); M.laje.emissiveIntensity = api.dentro ? .2 - .1 * n : 0; deco?.noite(n, api.dentro);
     },
     setTour(on, t = 0) {
       portao.position.x = on ? 3.35 * faixa(t, .02, .1) : 0; entrada.rotation.y = on ? -1.45 * faixa(t, .14, .24) : 0; vidroFundo.visible = !on; carro.visible = !on;

@@ -6,7 +6,9 @@ import { criarBairro } from './bairro.js';
 import { posSol, LADO, prontas, contato } from './real.js';
 import { criarFino } from './fino.js';
 import { criarAndar } from './andar.js';
+import { criarFilme } from './filme.js';
 import { criarPredio } from './predio.js';
+import { carregaMoveis, aoChegar, ESTILOS } from './moveis.js';
 
 const $ = (i) => document.getElementById(i);
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -40,6 +42,7 @@ cena.add(ceu);
 const hemi = new THREE.HemisphereLight('#fff', '#b8ada0', 1), sol = new THREE.DirectionalLight('#fff', 3);
 sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .04; cena.add(hemi, sol, sol.target);
 
+await carregaMoveis();
 const casa = fixa ? casaPioneiro() : criarCasaPlanta(X.plan, { apto: apto || !!predio }); cena.add(casa.grupo);
 const TORRE = predio && criarPredio({ casa, R, ...predio }); if (TORRE) cena.add(TORRE.grupo);
 const G = TORRE ? TORRE.medidas : casa.medidas, bairro = criarBairro({ larg: G.L, fundo: G.F }); cena.add(bairro.grupo); bairro.grupo.visible = !apto; bairro.frente(false);
@@ -73,13 +76,23 @@ let foco = null; function mirarSol() { const c = sol.shadow.camera, l = foco ? f
 const VISTAS = { fachada: [[0, 3, -4], [.3, .13, 1], G.L * 1.2], dentro: [[G.cx || 0, 0, MEIO], [.12, 1.5, 1], Math.max(G.W * 1.4, 7)], sol: [[0, 1, MEIO * .75], [.62, .5, 1], G.L * 1.75], obra: [[0, 1, MEIO * .8], [.62, .55, 1], G.L * 1.8] };
 if (apto) VISTAS.sol = [[0, 0, MEIO], [.5, 1.1, 1], G.W * 1.5];
 if (TORRE) Object.assign(VISTAS, TORRE.vistas);
+// luz do teto com sombra: na imagem parada ela percorre o teto do cômodo e deixa a sombra macia de verdade
+const lamp = new THREE.SpotLight('#FFE2C2', 0, 12, 1.32, .9, 1); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0012; lamp.shadow.normalBias = .02; lamp.shadow.camera.near = .08; cena.add(lamp, lamp.target);
+let lampE = -1, conta = 0;
+// andando: a luz do cômodo atual fica fixa no teto, já com sombra
+function poeLamp() { const l = casa.luzes?.[0], s = l && casa.dentro && casa.salas[l.userData.i]; if (!s || s.ar) { lamp.intensity = 0; return; } const o = casa.off, f = casa.forca(l); lamp.position.set(s.x + o.x + .12, o.y + casa.pe - .1, s.z + o.z + .1); lamp.target.position.set(s.x + o.x, o.y, s.z + o.z); lamp.intensity = f * .72; l.intensity = f * .3; }
+function lampada(i, n) {
+  const at = casa.dentro && casa.poeLuz && estado.modo !== 'dentro' ? casa.onde(cam.position.x, cam.position.z) : -1, s = casa.salas?.[at]; if (!s || s.ar) return false;
+  if (lampE < 0) lampE = cena.environmentIntensity; const viz = i % 4 === 3, k = viz ? 1 + (i >> 2) % 3 : 0, lz = casa.luzes[k], q = casa.salas[lz.userData.i] || s, o = casa.off, u = ((i * .7548777 + .21) % 1 - .5) * ((q.l || Math.sqrt(q.area || 6) * .8) - .5), v = ((i * .5698403 + .37) % 1 - .5) * ((q.p || Math.sqrt(q.area || 6) * .8) - .5), y = o.y + casa.pe - .1;
+  casa.luzes.forEach(l => l.intensity = casa.forca(l) * .06); cena.environmentIntensity = lampE * .62; lamp.position.set(q.x + o.x + u, y, q.z + o.z + v); lamp.target.position.set(q.x + o.x + u * .7, o.y, q.z + o.z + v * .7); lamp.intensity = lz.visible ? casa.forca(lz) * (viz ? 12 : 4 / 3) * .95 : 0; return true;
+}
 const fino = criarFino(R, cena, cam, {
-  luz(i, n) { // i-ésima direção do céu, distribuída por igual
-    const a = i * 2.39996 + .5, r = Math.sqrt((i + .5) / n), y = Math.sqrt(1 - r * r), dn = casa.dentro ? 1 : 0, noite = casa.noite; domo.position.set(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(70).add(domo.target.position);
-    domo.color.copy(hemi.color); domo.intensity = hemiBase * 1.5 * .8; hemi.intensity = hemiBase * (dn && ['tour', 'andar'].includes(estado.modo) ? .5 : .3); contato.uAOk.value = .55;
-    const j = Math.sqrt((i * .618034) % 1) * .013, b = i * 4.1; sol.position.copy(sol.target.position).addScaledVector(sol.userData.d, 150); sol.position.x += Math.cos(b) * j * 150; sol.position.y += Math.sin(b) * j * 90; sol.position.z += Math.sin(b) * j * 150; R.shadowMap.needsUpdate = true; },
-  volta() { domo.intensity = 0; hemi.intensity = hemiBase; contato.uAOk.value = 1; sol.position.copy(sol.target.position).addScaledVector(sol.userData.d, 150); R.shadowMap.needsUpdate = true; } });
-let anim = null;
+  luz(i, n) { // i-ésima direção do céu, distribuída por igual. Por dentro, a lâmpada refaz a sombra a cada passo; céu e sol, de vez em quando
+    const dn = casa.dentro ? 1 : 0; hemi.intensity = hemiBase * (dn && ['tour', 'andar'].includes(estado.modo) ? .5 : .3); contato.uAOk.value = .55; const so = lampada(i, n); conta++; domo.shadow.autoUpdate = !so || conta % 3 === 1; sol.shadow.autoUpdate = !so || conta % 5 === 1;
+    if (domo.shadow.autoUpdate) { const a = i * 2.39996 + .5, r = Math.sqrt((i + .5) / n), y = Math.sqrt(1 - r * r); domo.position.set(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(70).add(domo.target.position); domo.color.copy(hemi.color); domo.intensity = hemiBase * 1.5 * .8; }
+    if (sol.shadow.autoUpdate) { const j = Math.sqrt((i * .618034) % 1) * .013, b = i * 4.1; sol.position.copy(sol.target.position).addScaledVector(sol.userData.d, 150); sol.position.x += Math.cos(b) * j * 150; sol.position.y += Math.sin(b) * j * 90; sol.position.z += Math.sin(b) * j * 150; } R.shadowMap.needsUpdate = true; },
+  volta() { conta = 0; domo.shadow.autoUpdate = sol.shadow.autoUpdate = true; if (lampE >= 0) { cena.environmentIntensity = lampE; lampE = -1; casa.luzes.forEach(l => l.intensity = casa.forca(l)); poeLamp(); } domo.intensity = 0; hemi.intensity = hemiBase; contato.uAOk.value = 1; sol.position.copy(sol.target.position).addScaledVector(sol.userData.d, 150); R.shadowMap.needsUpdate = true; } });
+let anim = null; aoChegar(() => { envHd = null; if (casa.dentro) luzDentro(1); R.shadowMap.needsUpdate = true; suja(); });
 function vista(nome, seg = 1.5) {
   const [c, d, l] = VISTAS[nome], alvo = new THREE.Vector3(...c), v = THREE.MathUtils.degToRad(cam.fov) / 2, util = area();
   const hf = Math.tan(v) * util.w / innerHeight, dist = Math.max(l / 2 / hf, (nome === 'dentro' ? G.P * 1.12 : TORRE && nome !== 'andares' ? 64 : l * .62) / 2 / (Math.tan(v) * util.h / innerHeight));
@@ -96,19 +109,29 @@ let corte = 0, corteAlvo = 0, obra = { p: 1, on: false }, tour = { t: 0, on: fal
 let quente = 0; function suja(n = 2) { quente = Math.max(quente, n); }
 
 // ---------- tour: caminho pelos vãos das portas
+let tourAt = -9, horaAntes = null; const filme = casa.cenas && !predio ? criarFilme({ ...casa, apto }) : null; if (filme) casa.tour.dur = filme.dur;
+function quadroFilme(t) {
+  const q = filme.quadro(t, cam), novo = q.cena !== tourAt; if (novo) { tourAt = q.cena; setHora(q.hora); const k = q.cima ? 1 : 0; casa.folhas.forEach(f => { if (!f.ent) f.piv.visible = !q.dentro; }); corte = corteAlvo = k; casa.setCorte(k); bairro.fios.visible = !k; casa.setTour(q.dentro > 0, 1); casa.dentro = q.dentro > .3; casa.poeLuz(q.sala); casa.setNoite(casa.noite); R.shadowMap.needsUpdate = true; }
+  casa.dentro = q.dentro > .6; if (novo || t === 0) luzDentro(q.dentro); $('veu').style.opacity = calmo ? 0 : q.veu; return q; }
 function quadroTour(t) {
-  tour.t = t; const q = casa.tour.quadro(t, cam), n = casa.noite; casa.setTour(true, t); casa.dentro = q.dentro > .3; casa.setNoite(n); R.shadowMap.needsUpdate = true;
-  luzDentro(q.dentro);
+  tour.t = t; let q; if (filme) { q = quadroFilme(t); plantinha(q); } else {
+  q = casa.tour.quadro(t, cam); casa.setTour(true, t); const at = casa.onde(cam.position.x, cam.position.z), novo = at !== tourAt; if (t < .06 || t > .9 || novo) R.shadowMap.needsUpdate = true;
+  if (novo && casa.poeLuz) { tourAt = at; casa.poeLuz(at); setHora(15.4 + 4 * Math.min(1, t / .8)); } // o passeio começa de tarde e termina de noite, com as luzes acesas
+  casa.dentro = q.dentro > .3; casa.setNoite(casa.noite); luzDentro(q.dentro); plantinha(); }
   const b = $('tb'); if (b) { b.style.width = t * 100 + '%'; if ($('tl').textContent !== q.nome) $('tl').textContent = q.nome; } suja();
 }
 
 // luz de quem está dentro: menos céu, mais rebatida nas paredes (foto da sala usada como reflexo)
 let envHd = null, envD = null; const rtC = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), cubo = new THREE.CubeCamera(.15, 120, rtC); cena.add(cubo);
-function sonda() { const s = casa.salas.find(q => q.t === 'sala') || casa.salas[0], e = R.toneMappingExposure, m = [casa.dentro]; cubo.position.set(s.x + casa.off.x, casa.off.y + 1.5, s.z + casa.off.z); cena.environment = envT.texture; cena.environmentIntensity = .3; hemi.intensity = THREE.MathUtils.lerp(.95, .3, casa.noite); cubo.update(R, cena); const t = pm.fromCubemap(rtC.texture); envD?.dispose(); envD = t; envHd = hora; R.toneMappingExposure = e; casa.dentro = m[0]; }
+const sondas = new Map(); // foto 360 de cada cômodo, usada como luz rebatida e reflexo; refeita quando muda a hora, o estilo ou chega um móvel
+const comodoAt = () => { let i = estado.modo === 'tour' && filme ? casa.onde(cam.position.x, cam.position.z) : estado.modo === 'andar' || estado.modo === 'tour' ? casa.onde(cam.position.x, cam.position.z) : -1; if (!casa.salas[i] || casa.salas[i].ar) i = Math.max(0, casa.salas.findIndex(q => q.t === 'sala')); return i; };
+function sonda() {
+  if (envHd == null) { sondas.forEach(t => t.dispose()); sondas.clear(); envHd = hora; } const i = comodoAt(); envD = sondas.get(i); if (envD) return;
+  const s = casa.salas[i], e = R.toneMappingExposure; cubo.position.set(s.x + casa.off.x, casa.off.y + 1.45, s.z + casa.off.z); cena.environment = envT.texture; cena.environmentIntensity = .3; hemi.intensity = THREE.MathUtils.lerp(.95, .3, casa.noite); hemi.color.set('#FFF8EE'); cubo.update(R, cena); envD = pm.fromCubemap(rtC.texture); sondas.set(i, envD); R.toneMappingExposure = e; }
 function luzDentro(d) {
-  const n = casa.noite; if (d > .5 && envHd !== hora) sonda(); const den = d > .5 && envD; cena.environment = den ? envD.texture : envT.texture;
+  const n = casa.noite; if (d > .5) { if (envHd !== hora) envHd = null; sonda(); } const den = d > .5 && envD; cena.environment = den ? envD.texture : envT.texture;
   hemi.intensity = THREE.MathUtils.lerp(1.15, .5, n) * (1 - .5 * d); hemi.color.copy(ceuU.a.value).lerp(cB.set('#ffffff'), .55).lerp(cB.set('#FFF6EA'), .85 * d);
-  cena.environmentIntensity = den ? THREE.MathUtils.lerp(.85, .38, n) : THREE.MathUtils.lerp(.42, .07, n) * (1 - .3 * d); R.toneMappingExposure = expo * (1 + THREE.MathUtils.lerp(.38, -.12, n) * d); luzBase();
+  cena.environmentIntensity = den ? THREE.MathUtils.lerp(.85, .38, n) : THREE.MathUtils.lerp(.42, .07, n) * (1 - .3 * d); R.toneMappingExposure = expo * (1 + THREE.MathUtils.lerp(.38, -.12, n) * d); luzBase(); poeLamp();
 }
 
 // ---------- telas
@@ -136,8 +159,16 @@ function controles() {
   else if (m === 'dentro') { e.innerHTML = `<div class="linha" style="align-items:center"><p style="margin:0">${casa.comodos.some(c => c.foto) ? 'Toque no cômodo para ver a foto real. ' : ''}${X.projeto ? 'Divisão conforme o projeto' : 'Medidas aproximadas'}, móveis só para noção de espaço.</p><button class="bt vaz" id="mov"></button></div>`; const t = () => $('mov').textContent = casa.moveis.visible ? 'Sem móveis' : 'Com móveis'; t(); $('mov').onclick = () => { casa.moveis.visible = !casa.moveis.visible; if (!apto) casa.carro.visible = casa.moveis.visible; R.shadowMap.needsUpdate = true; t(); suja(); }; }
   else e.innerHTML = TORRE ? `<p style="margin:0">Prédio de exemplo, criado para demonstração. Em <b>Andares</b>, escolha a altura e entre no apartamento.</p>` : `<p style="margin:0">Arraste para girar e use dois dedos para chegar perto. ${X.projeto ? 'Paredes, portas e fachada seguem as medidas do projeto; cores ilustrativas.' : 'Maquete ilustrativa, feita a partir da planta e das fotos.'}</p>`;
 }
+// ---------- plantinha no canto: mostra o cômodo em que a pessoa está
+const PLT = $('planta2'); let pltAt = -9;
+function montaPlantinha() { if (!casa.desenho || predio) { PLT.remove(); return; } const P = casa.desenho.flat(), x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), z0 = Math.min(...P.map(p => p[1])), z1 = Math.max(...P.map(p => p[1])), f = .35; PLT.innerHTML = `<svg viewBox="${x0 - f} ${z0 - f} ${x1 - x0 + 2 * f} ${z1 - z0 + 2 * f}" role="img" aria-label="Planta com o cômodo atual">${casa.desenho.map((d, i) => `<polygon data-i="${i}" points="${d.map(p => p.map(v => v.toFixed(2)).join()).join(' ')}"/>`).join('')}<g id="eu"><path d="M0 0L-.95 -1.9A2.1 2.1 0 0 1 .95 -1.9Z"/><circle r=".3"/></g></svg><b id="pn"></b>`; PLT.classList.toggle('deitada', x1 - x0 > z1 - z0); PLT.onclick = (ev) => { const i = ev.target.dataset?.i; if (i && estado.modo === 'andar') { dica(); andar.comodo(+i); } }; }
+const eixo = new THREE.Vector3();
+function plantinha(q) { const on = estado.modo === 'andar' || estado.modo === 'tour' && !(q && q.sala == null); if (!PLT.isConnected) return; if (PLT.hidden === on) PLT.hidden = !on; if (!on) return; const x = cam.position.x - casa.off.x, z = cam.position.z - casa.off.z, i = casa.onde(cam.position.x, cam.position.z), f = cam.getWorldDirection(eixo); $('eu').setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${(Math.atan2(f.x, -f.z) * 180 / Math.PI).toFixed(1)})`); if (i === pltAt) return; pltAt = i; PLT.querySelectorAll('polygon').forEach((p, k) => p.classList.toggle('aqui', k === i)); $('pn').textContent = i < 0 ? 'Lado de fora' : q ? `${q.cena + 1}/${filme.n} ${casa.salas[i].n}` : casa.salas[i].n; }
+// ---------- estilo da decoração
+let estiloAt = 'natural'; const estilos = () => casa.estilo ? `<div class="rot tit"><span>Decoração</span></div><div class="ops" data-g="est">${Object.entries(ESTILOS).map(([k, v]) => `<button class="bt vaz peq" data-e="${k}" aria-pressed="${k === estiloAt}">${v.nome}</button>`).join('')}</div>` : '';
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-e]'); if (!b) return; estiloAt = b.dataset.e; casa.estilo(estiloAt); envHd = null; luzDentro(casa.dentro ? 1 : 0); document.querySelectorAll('[data-e]').forEach(q => q.setAttribute('aria-pressed', q === b)); suja(); });
 // ---------- passeio livre
-const andar = criarAndar({ casa, cam, cena, suja, calmo, sala: (i) => { const s = casa.salas[i]; casa.dentro = !!s && !s.ar; casa.setNoite(casa.noite); luzDentro(casa.dentro ? 1 : s?.ar ? .56 : 0); const l = $('al'); if (!l) return; l.innerHTML = s ? `${esc(s.n)}${s.area ? ` <small>${f1(s.area)} m²${s.l ? ` · ${f1(s.l, 2)} × ${f1(s.p, 2)} m` : ''}</small>` : ''}` : 'Do lado de fora'; if (TORRE) l.innerHTML += `<small>${TORRE.sel + 1}º andar, vista a ${Math.round(TORRE.altura())} m de altura</small>`; document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === i)); const at = document.querySelector(`[data-c="${i}"]`), tr = $('chips'); if (at) tr.scrollTo({ left: at.offsetLeft - tr.clientWidth / 2 + at.offsetWidth / 2, behavior: calmo ? 'instant' : 'smooth' }); } });
+const andar = criarAndar({ casa, cam, cena, suja, calmo, sala: (i) => { const s = casa.salas[i]; casa.dentro = !!s && !s.ar; casa.poeLuz?.(i); casa.setNoite(casa.noite); luzDentro(casa.dentro ? 1 : s?.ar ? .56 : 0); const l = $('al'); if (!l) return; l.innerHTML = s ? `${esc(s.n)}${s.area ? ` <small>${f1(s.area)} m²${s.l ? ` · ${f1(s.l, 2)} × ${f1(s.p, 2)} m` : ''}</small>` : ''}` : 'Do lado de fora'; if (TORRE) l.innerHTML += `<small>${TORRE.sel + 1}º andar, vista a ${Math.round(TORRE.altura())} m de altura</small>`; document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === i)); const at = document.querySelector(`[data-c="${i}"]`), tr = $('chips'); if (at) tr.scrollTo({ left: at.offsetLeft - tr.clientWidth / 2 + at.offsetWidth / 2, behavior: calmo ? 'instant' : 'smooth' }); } });
 const f1 = (n, d = 1) => n.toFixed(d).replace('.', ','); let pisoAt = 'piso', medida = null;
 function entraAndar() {
   anim = null; corte = corteAlvo = 0; casa.setCorte(0); cam.fov = innerWidth < innerHeight ? 78 : 62; cam.updateProjectionMatrix(); casa.setTour(true, 1); const e = casa.entra, o = casa.off; if (TORRE) foco = [o.x, o.y, o.z + MEIOC, 13];
@@ -151,7 +182,7 @@ function saiAndar() { andar.desliga(); avisa(''); limpaMedida(); casa.setTour(fa
 const MEIOC = -(casa.medidas.recuo + casa.medidas.P / 2);
 function ctrlAndar(e) {
   e.innerHTML = `<div class="linha" style="align-items:center"><button class="bt vaz peq" id="aSai">Sair</button><div class="onde" id="al" style="flex:1">Do lado de fora</div><button class="bt vaz peq" id="aMais" aria-expanded="false">Opções</button></div><div id="chips">${casa.salas.map(s => `<button data-c="${s.i}">${esc(s.n)}</button>`).join('')}</div>
-    <div id="mais" hidden><div class="rot"><label for="hora" id="hl"></label></div><input type="range" id="hora" min="6" max="21" step="0.05" value="${hora}"><div class="ops"><button class="bt vaz peq" id="aMov"></button><button class="bt vaz peq" id="aTour">Tour automático</button><button class="bt vaz peq" id="aMed">Medir</button></div>${casa.pisoSocial ? `<div class="ops" id="pisos">${[['piso', 'Porcelanato'], ['taco', 'Madeira'], ['cimento', 'Cimento queimado']].map(([k, n]) => `<button class="bt vaz peq" data-p="${k}" aria-pressed="${k === pisoAt}">${n}</button>`).join('')}</div>` : ''}</div>`;
+    <div id="mais" hidden>${estilos()}<div class="rot tit"><label for="hora" id="hl"></label></div><input type="range" id="hora" min="6" max="21" step="0.05" value="${hora}"><div class="ops"><button class="bt vaz peq" id="aMov"></button><button class="bt vaz peq" id="aTour">Tour automático</button><button class="bt vaz peq" id="aMed">Medir</button></div>${casa.pisoSocial ? `<div class="ops" id="pisos">${[['piso', 'Porcelanato'], ['taco', 'Madeira'], ['cimento', 'Cimento queimado']].map(([k, n]) => `<button class="bt vaz peq" data-p="${k}" aria-pressed="${k === pisoAt}">${n}</button>`).join('')}</div>` : ''}</div>`;
   $('aSai').onclick = () => modo(TORRE ? 'andares' : apto ? 'dentro' : 'fachada');
   $('chips').onclick = (ev) => { const b = ev.target.closest('[data-c]'); if (b) { dica(); andar.comodo(+b.dataset.c); } };
   $('aMais').onclick = () => { const h = $('mais').hidden = !$('mais').hidden; $('aMais').setAttribute('aria-expanded', !h); $('aMais').textContent = h ? 'Opções' : 'Fechar'; medir(); };
@@ -184,12 +215,12 @@ function quadroObra(p) { obra.p = Math.min(1, Math.max(0, p)); (TORRE || casa).s
 function modo(m, seg) {
   if (m === 'fotos') return fotos(1);
   if (estado.modo === 'obra' && m !== 'obra') { obra.on = false; quadroObra(1); }
-  if (estado.modo === 'tour' && m !== 'tour') { tour.on = false; casa.setTour(false); cam.fov = 45; cam.updateProjectionMatrix(); orb.target.set(0, 1.5, MEIO); }
+  if (estado.modo === 'tour' && m !== 'tour') { tour.on = false; $('veu').style.opacity = 0; casa.folhas.forEach(f => { f.piv.visible = true; }); corte = 0; casa.setCorte(0); if (horaAntes != null) { hora = horaAntes; horaAntes = null; setHora(hora); } casa.setTour(false); cam.fov = 45; cam.updateProjectionMatrix(); orb.target.set(0, 1.5, MEIO); }
   if (estado.modo === 'andar' && m !== 'andar') saiAndar();
   if (TORRE) { TORRE.modo(m); if (m === 'andares') { VISTAS.andares = TORRE.foco(); TORRE.aoEscolher = () => { const [c] = TORRE.foco(), dy = c[1] - orb.target.y; anim = null; orb.target.y += dy; cam.position.y += dy; }; } corte = corteAlvo = m === 'andares' ? 1 : 0; }
-  estado.modo = m; orb.enabled = m !== 'tour' && m !== 'andar'; casa.dentro = m === 'dentro'; cena.environment = envT?.texture || null; document.body.classList.toggle('andando', m === 'andar'); foco = null; bairro.fios.visible = m !== 'dentro'; if (!TORRE) corteAlvo = m === 'dentro' ? 1 : 0;
+  estado.modo = m; pltAt = -9; plantinha(); orb.enabled = m !== 'tour' && m !== 'andar'; casa.dentro = m === 'dentro'; cena.environment = envT?.texture || null; document.body.classList.toggle('andando', m === 'andar'); foco = null; bairro.fios.visible = m !== 'dentro'; if (!TORRE) corteAlvo = m === 'dentro' ? 1 : 0;
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (m === 'tour' ? 'andar' : m))); controles(); medir(); if (m !== 'andar') setHora(m === 'fachada' || m === 'dentro' || m === 'obra' ? (m === 'fachada' ? hora : Math.min(hora, 16.6)) : hora);
-  if (m === 'tour') { anim = null; corte = 0; casa.setCorte(0); cam.fov = innerWidth < innerHeight ? 80 : 60; cam.updateProjectionMatrix(); tour.on = true; quadroTour(0); }
+  if (m === 'tour') { anim = null; corte = 0; casa.setCorte(0); cam.fov = innerWidth < innerHeight ? 82 : 60; cam.updateProjectionMatrix(); tour.on = true; horaAntes ??= hora; tourAt = -9; quadroTour(0); }
   else if (m === 'andar') entraAndar();
   else vista(m, seg);
   if (m === 'obra') { obra.p = 0; obra.on = true; quadroObra(0); }
@@ -231,22 +262,22 @@ function passo(dt) {
   if (corte !== corteAlvo) { corte = calmo ? corteAlvo : THREE.MathUtils.clamp(corte + Math.sign(corteAlvo - corte) * dt / 1.5, 0, 1); casa.setCorte(corte); R.shadowMap.needsUpdate = true; suja(); }
   if (obra.on) { quadroObra(obra.p + dt / 13); if (obra.p >= 1) { obra.on = false; quadroObra(1); } }
   if (tour.on && $('foto').hidden) { quadroTour(Math.min(1, tour.t + dt / casa.tour.dur)); if (tour.t >= 1) { tour.on = false; $('tp').textContent = 'Ver de novo'; } }
-  if (estado.modo === 'andar') { if (andar.passo(dt)) ritmo(dt); } else if (estado.modo !== 'tour') orb.update(dt);
+  if (estado.modo === 'andar') { if (andar.passo(dt)) ritmo(dt); plantinha(); } else if (estado.modo !== 'tour') orb.update(dt);
   if (quente > 0) { quente--; fino.zera(); R.render(cena, cam); rotulos(); }
   else if (!obra.on && !(tour.on && $('foto').hidden) && !document.hidden) fino.passo();
 }
 // aparelho apertado: baixa um pouco a nitidez enquanto anda, para não engasgar
 let lentos = 0, quadros = 0; function ritmo(dt) { quadros++; if (dt > .03) lentos++; if (quadros < 24) return; const r = R.getPixelRatio(); if (lentos > 11 && r > 1) { R.setPixelRatio(Math.max(1, r - .3)); medir(); } quadros = lentos = 0; }
 let ult = 0; const teste = new URLSearchParams(location.search).has('teste');
-const laco = (t) => { passo(Math.min(.05, (t - ult) / 1000)); ult = t; requestAnimationFrame(laco); };
+const laco = (t) => { if (window.maquete?.para) return void requestAnimationFrame(laco); passo(Math.min(.05, (t - ult) / 1000)); ult = t; requestAnimationFrame(laco); };
 
 sol.userData.d = new THREE.Vector3(0, 1, 0); casa.setCorte(0); casa.setObra(1); casa.setTour(false); TORRE?.setObra(1); TORRE?.modo('fachada');
-await prontas(); painel(); setHora(hora); if (apto) { corte = corteAlvo = 1; casa.setCorte(1); casa.dentro = true; casa.setNoite(0); } vista(estado.modo, 0);
+await prontas(); montaPlantinha(); painel(); setHora(hora); if (apto) { corte = corteAlvo = 1; casa.setCorte(1); casa.dentro = true; casa.setNoite(0); } vista(estado.modo, 0);
 passo(.016); $('carrega').classList.add('fim'); setTimeout(() => $('carrega').remove(), 700); pede({ tipo: 'aberto' });
 // capa: foto da maquete para usar no cartão da vitrine
 addEventListener('message', (e) => { if (e.source !== parent || e.data?.tipo !== 'capa') return; const c = capa(); c.toBlob(b => pede({ tipo: 'capa', blob: b }), 'image/jpeg', .85); });
 function capa(m = 'dentro', w = 1200, h = 900, hr = 16.6, larg) { document.body.classList.add('capa'); const antes = [corte, hora]; setHora(hr); const k = m === 'dentro' ? 1 : 0; casa.setCorte(k); R.shadowMap.needsUpdate = true; R.setPixelRatio(1); R.setSize(w, h, false); cam.fov = 40; cam.aspect = w / h; cam.clearViewOffset(); const [c, d, l] = VISTAS[m], t = Math.tan(THREE.MathUtils.degToRad(20)); let dir = m === 'dentro' ? [.75, 1.15, 1] : d; const dist = Math.max((larg || l * (m === 'dentro' ? 1.15 : 1)) / 2 / t / cam.aspect, (m === 'dentro' ? G.P * 1.05 : 0) / 2 / t); cam.position.set(...dir).normalize().multiplyScalar(dist).add(new THREE.Vector3(...c)); cam.lookAt(...c); cam.updateProjectionMatrix(); const some = [bairro.fios, m === 'fachada' && casa.carro].filter(Boolean), era = some.map(x => x.visible); some.forEach(x => x.visible = false); fino.agora(32); some.forEach((x, i) => x.visible = era[i]); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(R.domElement, 0, 0); casa.setCorte(antes[0]); setHora(antes[1]); R.setPixelRatio(Math.min(devicePixelRatio, 2)); cam.fov = 45; document.body.classList.remove('capa'); medir(); return o; }
-if (teste) window.maquete = { andar, TORRE, sala: (i) => { andar.comodo(i); for (let k = 0; k < 900; k++) andar.passo(.03); }, luzDentro, fino, cam, sol, hemi, cena, passo, modo, setHora, quadroObra, quadroTour, obra, tour, vista, capa, R, corte: (k) => { corte = corteAlvo = k; casa.setCorte(k); R.shadowMap.needsUpdate = true; }, suja, casa, olha: (x, y, z, a, b, c) => { anim = null; cam.position.set(x, y, z); orb.target.set(a, b, c); orb.update(); } };
+if (teste) window.maquete = { lamp, lampada, andar, TORRE, sala: (i) => { andar.comodo(i); for (let k = 0; k < 900; k++) andar.passo(.03); }, luzDentro, fino, cam, sol, hemi, cena, passo, modo, setHora, quadroObra, quadroTour, obra, tour, vista, capa, R, corte: (k) => { corte = corteAlvo = k; casa.setCorte(k); R.shadowMap.needsUpdate = true; }, suja, casa, olha: (x, y, z, a, b, c) => { anim = null; cam.position.set(x, y, z); orb.target.set(a, b, c); orb.update(); } };
 else requestAnimationFrame(laco);
 
 // ---------- casa do Pioneiro, modelada à mão, com o tour dela
@@ -259,9 +290,9 @@ function casaPioneiro() {
   const PARADAS = [[0, 'Chegando na casa'], [.13, 'Garagem coberta'], [.22, 'Sala com forro de gesso e LED'], [.41, 'Cozinha com churrasqueira'], [.56, 'Lavanderia coberta'], [.69, 'Quintal nos fundos'], [.86, 'A casa vista de cima']];
   const o = new THREE.Vector3(), s = THREE.MathUtils.smoothstep;
   // passeio livre
-  c.off = new THREE.Vector3(); c.limite = [-6, 6, -25, 2.2]; c.entra = [-2.7, -6.8]; const TP = ['garagem', 'sala', 'cozinha', 'lavanderia', 'quarto', 'banheiro', 'quarto', 'suite', 'banheiro', 'varanda'];
-  c.salas = c.comodos.map((q, i) => ({ i, n: q.n, t: TP[i], x: q.x, z: -q.d, area: 0, ar: i === 0 || i === 9 })); c.grupo.traverse(o => { if (o.name === 'telhado') c.telhado = o; });
-  c.onde = (x, z) => { const d = -z; if (Math.abs(x) > 6 || d < 5) return -1; if (d > 17.6) return 9; let m = -1, b = 1e9; c.salas.forEach((q, i) => { if (i === 9) return; const e = Math.hypot((q.x - x) * .8, q.z - z); if (e < b) { b = e; m = i; } }); return m; };
+  c.off = new THREE.Vector3(); c.limite = [-6, 6, -25, 2.2]; c.entra = [-2.7, -6.8]; const N = [...c.comodos.slice(0, 9).map(q => q.n), 'Sala de jantar'];
+  c.salas = c.cs.map((q, i) => ({ i, n: N[i], t: { churrasco: 'cozinha', servico: 'lavanderia' }[q.t] || q.t, x: q.x + q.l / 2 - 6, z: q.y + q.p / 2 - 17.5, l: q.l, p: q.p, area: 0, ar: i === 0 })); c.salas.push({ i: 10, n: 'Quintal', t: 'varanda', x: 0, z: -21.5, area: 0, ar: true }); c.grupo.traverse(o => { if (o.name === 'telhado') c.telhado = o; });
+  c.onde = (x, z) => { const d = -z; if (Math.abs(x) > 6 || d < 5) return -1; if (d > 17.5) return 10; return c.cs.findIndex(q => x >= q.x - 6 && x <= q.x + q.l - 6 && z >= q.y - 17.5 && z <= q.y + q.p - 17.5); };
   c.tour = { dur: 40, quadro(t, cam) { cCam.getPoint(t, cam.position); cOlh.getPoint(t, o); cam.lookAt(o); return { nome: PARADAS.filter(x => x[0] <= t).pop()[1], dentro: s(t, .13, .2) * (1 - s(t, .62, .7)) }; } };
   return c;
 }
