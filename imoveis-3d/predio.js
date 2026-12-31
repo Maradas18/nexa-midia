@@ -48,23 +48,35 @@ export function criarPredio({ casa, R, andares: N = 12 }) {
   // ---------- controles
   const o = new THREE.Matrix4(), st = { p: 1, abre: 0, alvo: 0, corte: 0, modo: 'fachada', casa: false };
   const prog = { estr: (p) => S(p, .06, .55) * N, alven: (p) => S(p, .2, .72) * N, acab: (p) => S(p, .4, .92) * N };
-  function arruma() { for (const { m, f } of INST) { const q = st.p >= 1 ? N : prog[f](st.p); for (let i = 0; i < N; i++) { const mostra = i < Math.floor(q + .001) || (i < q && f === 'estr'), y = base(i) + (i > sel ? st.abre * 16 : 0), k = i === sel && st.casa ? .0001 : 1; o.makeScale(mostra ? k : .0001, mostra ? k : .0001, mostra ? k : .0001).setPosition(0, y, 0); m.setMatrixAt(i, o); } m.instanceMatrix.needsUpdate = true; } topo.position.y = hT + st.abre * 16; topo.visible = st.p > .93; }
+  function arruma() { for (const { m, f } of INST) { const q = st.p >= 1 ? N : prog[f](st.p); for (let i = 0; i < N; i++) { const mostra = i < Math.floor(q + .001) || (i < q && f === 'estr'), y = base(i) + 0, k = i === sel && st.casa ? .0001 : 1; o.makeScale(mostra ? k : .0001, mostra ? k : .0001, mostra ? k : .0001).setPosition(0, y, 0); m.setMatrixAt(i, o); } m.instanceMatrix.needsUpdate = true; }  topo.visible = st.p > .93; }
   // no andar aberto, o lado direito continua do prédio e o esquerdo é o apartamento de verdade
   const vizinho = new THREE.Group(); grupo.add(vizinho); for (const { m, f } of INST) { const k = new THREE.Mesh(m.geometry, m.material.clone()); k.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), HALL / 2 - .085)]; k.castShadow = m.castShadow; k.receiveShadow = true; vizinho.add(k); } { const l = new THREE.Mesh(caixas([[-X1 - .08, -HALL / 2 + .1, -.12, .1, zT - .08, zF + .08]]), conc); l.receiveShadow = true; vizinho.add(l); }
   const altura = (i = sel) => base(i) + 1.6;
-  function escolhe(i) { sel = THREE.MathUtils.clamp(i, 0, N - 1); casa.mover(xU, base(sel), -RECUO); vizinho.position.y = base(sel); arruma(); }
+  const SAI = P + 3.2; let sai = 0, bandaY = base(sel);
+  const poeCasa = () => casa.mover(xU, base(sel), -RECUO + SAI * sai);
+  // ---------- luz de holograma: faixa do andar escolhido, trilhos do apartamento e contorno do que ainda vai ser construído
+  const lima = new THREE.Color('#C6FF3D'), fio = (pts, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: lima, transparent: true, opacity: op, toneMapped: false, fog: false })); l.frustumCulled = false; l.visible = false; grupo.add(l); return l; };
+  const quad = (x0, x1, y, z0, z1) => [[x0, y, z0], [x1, y, z0], [x1, y, z0], [x1, y, z1], [x1, y, z1], [x0, y, z1], [x0, y, z1], [x0, y, z0]], pes = (x0, x1, y0, y1, z0, z1) => [[x0, y0, z0], [x0, y1, z0], [x1, y0, z0], [x1, y1, z0], [x0, y0, z1], [x0, y1, z1], [x1, y0, z1], [x1, y1, z1]], BX = X1 + .35, Z0 = zT - .35, Z1 = zF + .45;
+  const banda = new THREE.Group(), bm = new THREE.Mesh(new THREE.BoxGeometry(2 * BX, PE, Z1 - Z0).translate(0, PE / 2, (Z0 + Z1) / 2), new THREE.MeshBasicMaterial({ color: lima, transparent: true, opacity: .2, depthWrite: false, toneMapped: false, fog: false })), bl = fio([...quad(-BX, BX, 0, Z0, Z1), ...quad(-BX, BX, PE, Z0, Z1), ...pes(-BX, BX, 0, PE, Z0, Z1)], .95); banda.add(bm, bl); bl.visible = true; banda.visible = false; grupo.add(banda);
+  const aL = xU - W / 2 - .2, aR = xU + W / 2 + .2, trilho = fio([[aL, 0, zF], [aL, 0, zF + 1], [aR, 0, zF], [aR, 0, zF + 1]], .8), moldura = fio([...quad(aL, aR, 0, zT, zF + .2)], 1);
+  const holoN = fio([...quad(-X1, X1, .1, zT, zF), ...Array.from({ length: N + 1 }, (_, i) => quad(-X1, X1, base(i), zT, zF)).flat(), ...pes(-X1, X1, 0, base(N), zT, zF)], .8);
+  function escolhe(i) { sel = THREE.MathUtils.clamp(i, 0, N - 1); poeCasa(); vizinho.position.y = base(sel); arruma(); }
   R.localClippingEnabled = true; const cen = zF - P / 2;
   const api = {
-    grupo, medidas: { L: 2 * LX, F: FU, W: larg, P, recuo: RECUO, cx: 0 }, get sel() { return sel; }, escolhe, st,
+    grupo, andares: N, medidas: { L: 2 * LX, F: FU, W: larg, P, recuo: RECUO, cx: 0 }, get sel() { return sel; }, escolhe, st,
     vistas: { fachada: [[0, hT * .47, cen], [.55, .06, 1], larg * 1.45], sol: [[0, hT * .47, cen], [.7, .22, 1], larg * 1.7], obra: [[0, hT * .47, cen], [.8, .3, 1], larg * 1.9], corte: [[0, hT * .47, cen], [.28, .05, 1], larg * 1.35] },
     fases: [[0, 'Terreno limpo'], [.06, 'Fundação e estrutura'], [.2, 'Estrutura e paredes subindo'], [.45, 'Paredes, vidros e acabamento'], [.72, 'Pintura da fachada'], [.93, 'Cobertura e jardim'], [.999, 'Prédio pronto']],
-    setObra(p) { st.p = p; arruma(); const ok = p >= .999; jardim.visible = p > .93; terreo.visible = p > .06; obraG.visible = !ok && p > .02 && p < .93; obraG.userData.lanca.rotation.y = p * 14; mPar.color.set('#B4633F').lerp(new THREE.Color('#EDEAE3'), S(p, .62, .78)); },
+    setObra(p) { st.p = p; arruma(); const ok = p >= .999; jardim.visible = p > .93; terreo.visible = p > .06; obraG.visible = !ok && p > .02 && p < .93; obraG.userData.lanca.rotation.y = p * 14; holoN.visible = p < .94; holoN.material.opacity = .85 * (1 - S(p, .55, .94)) + .02; mPar.color.set('#B4633F').lerp(new THREE.Color('#EDEAE3'), S(p, .62, .78)); },
     setNoite(k) { n = k; vidros.forEach(m => m.emissiveIntensity = .55 * k); quentes.forEach(m => m.emissiveIntensity = (st.modo === 'corte' ? .5 : .1) * k); },
-    modo(m) { st.modo = m; const ap = m === 'andares' || m === 'andar'; st.casa = ap; st.abre = m === 'andares' ? 1 : 0; casa.grupo.visible = ap; vizinho.visible = ap; if (ap) escolhe(sel); if (m === 'andares') { casa.setCorte(1); } else if (ap) casa.setCorte(0); plano.constant = m === "corte" ? zF - P * (st.corteK ?? .45) : 1e3; arruma(); api.setNoite(n); },
-    foco: () => [[xU * .35, base(sel) + .5, cen], [.25, 1.15, 1], larg * 1.12], altura,
+    modo(m) { st.modo = m; const ap = m === 'andares' || m === 'andar' || m === 'vista'; st.casa = ap; st.sai = m === 'andares' ? 1 : 0; if (!st.sai) { sai = 0; trilho.visible = moldura.visible = false; poeCasa(); } casa.grupo.visible = ap; vizinho.visible = ap; if (ap) escolhe(sel); if (m === 'andares') { casa.setCorte(1); } else if (ap) casa.setCorte(0); plano.constant = m === "corte" ? zF - P * (st.corteK ?? .45) : 1e3; arruma(); api.setNoite(n); },
+    foco: () => [[xU * .8, base(sel) + .2, zF + SAI * .62], [.3, .92, 1], larg * .84], altura,
+    holo(k) { banda.visible = !!k; }, poeSai(k) { sai = k; poeCasa(); },
+    // faixa que corre até o andar e apartamento que desliza para fora
+    anima(dt, calmo) { let mudou = false; const y = base(sel); if (banda.visible && Math.abs(bandaY - y) > .004) { bandaY = calmo ? y : bandaY + (y - bandaY) * (1 - Math.exp(-dt * 11)); mudou = true; } banda.position.y = bandaY;
+      if (st.sai && sai < 1) { st.k = calmo ? 1 : Math.min(1, (sai === 0 ? 0 : st.k) + dt / 1.7); sai = Math.max(.0001, 1 - Math.pow(1 - st.k, 3)); poeCasa(); mudou = true; }
+      if (st.sai) { trilho.visible = moldura.visible = true; trilho.position.set(0, y + .02, 0); trilho.position.z = zF * (1 - SAI * sai); trilho.scale.z = SAI * sai; moldura.position.set(0, y - .1, SAI * sai); } return mudou; },
     controles(m, e, { suja, entrar }) {
-      if (m === 'andares') { e.innerHTML = `<div class="linha" style="align-items:center"><div class="alt"><span id="pa"></span><small id="ph"></small></div><button class="bt" id="pe">Entrar</button></div><label class="so" for="ps">Andar</label><input type="range" id="ps" min="0" max="${N - 1}" step="1" value="${sel}">`; const t = () => { e.querySelector('#pa').textContent = `${sel + 1}º andar`; e.querySelector('#ph').textContent = `vista a ${Math.round(altura())} m de altura`; }; t(); e.querySelector('#ps').oninput = (ev) => { escolhe(+ev.target.value); t(); api.aoEscolher?.(); suja(); }; e.querySelector('#pe').onclick = entrar; }
-      else { e.innerHTML = '<div class="rot"><label for="pc">Arraste para cortar o prédio</label></div><input type="range" id="pc" min="0" max="1" step="0.01">'; const c = e.querySelector('#pc'); c.value = st.corteK ?? .45; c.oninput = () => { st.corteK = +c.value; plano.constant = zF - P * st.corteK; suja(); }; }
+      { e.innerHTML = '<div class="rot"><label for="pc">Arraste para cortar o prédio</label></div><input type="range" id="pc" min="0" max="1" step="0.01">'; const c = e.querySelector('#pc'); c.value = st.corteK ?? .45; c.oninput = () => { st.corteK = +c.value; plano.constant = zF - P * st.corteK; suja(); }; }
     },
   };
   // o plano guarda o que fica atrás dele: z < constante

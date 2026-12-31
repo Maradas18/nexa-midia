@@ -70,6 +70,19 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 #planta2.deitada{width:148px}#planta2 svg{display:block;width:100%;max-height:132px}#planta2 b{display:block;margin-top:6px;font-weight:650;text-align:center}
 #planta2 polygon{fill:#2E3A54;stroke:#fff;stroke-width:.13;stroke-linejoin:round;cursor:pointer}#planta2 .aqui{fill:var(--azul)}#planta2 #eu{pointer-events:none}#planta2 #eu path{fill:rgba(198,255,61,.45)}#planta2 #eu circle{fill:var(--lima);stroke:var(--marinho);stroke-width:.1}
 .rot.tit{margin-top:12px}
+#regua{position:fixed;right:10px;top:calc(84px + var(--sat));bottom:calc(var(--pn,0px) + 22px);width:64px;max-height:460px;margin:auto 0;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+#regua .tr{position:absolute;right:10px;top:0;bottom:0;width:26px;border-radius:13px;background:rgba(13,16,23,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:4px 0}
+#regua i{width:10px;height:2px;border-radius:1px;background:rgba(255,255,255,.42);transition:width .15s,background .15s}#regua i.on{background:var(--lima);width:14px}
+#rc{position:absolute;right:0;transform:translateY(50%);width:58px;height:54px;border-radius:14px;background:var(--lima);color:var(--marinho);display:grid;place-content:center;text-align:center;line-height:1;box-shadow:0 0 0 4px rgba(198,255,61,.22),0 6px 22px rgba(8,10,16,.45);transition:bottom .16s ease-out,box-shadow .15s;touch-action:none}
+#rc small{font-size:11px;font-weight:700}#rc b{font-size:25px;font-weight:850;font-variant-numeric:tabular-nums}#regua.ativa #rc{transition:none;box-shadow:0 0 0 8px rgba(198,255,61,.28),0 6px 26px rgba(8,10,16,.5)}
+#lugares{position:fixed;inset:0;isolation:isolate;pointer-events:none;overflow:hidden}#lugares div{position:absolute;left:0;top:0}
+#lugares div::before{content:"";position:absolute;left:-1px;bottom:0;width:2px;height:var(--h);background:linear-gradient(var(--lima),rgba(198,255,61,.15))}#lugares div::after{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--lima)}
+#lugares span{position:absolute;z-index:1;left:0;bottom:var(--h);transform:translateX(-50%);white-space:nowrap;background:rgb(24,28,37);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;line-height:1.2;text-align:center}#lugares small{display:block;font-weight:600;font-size:12px;color:var(--lima)}
+#legenda2{position:fixed;left:16px;right:16px;padding:0 60px;bottom:calc(var(--pn,0px) + 34px);margin:0;text-align:center;font-size:clamp(24px,6.4vw,40px);font-weight:850;line-height:1.1;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(8,10,16,.75),0 0 2px rgba(8,10,16,.6);text-wrap:balance;pointer-events:none}
+.ceuR::-webkit-slider-runnable-track{background:linear-gradient(90deg,#FFB070,#BCD9F2 20%,#BCD9F2 62%,#FF9F56 78%,#14234A)!important}.ceuR::-moz-range-track{background:linear-gradient(90deg,#FFB070,#BCD9F2 20%,#BCD9F2 62%,#FF9F56 78%,#14234A)!important}
+#painel .fonte{font-size:12px;line-height:1.35;color:#AAB3CC;margin-top:2px}
+body.vista .ficha,body.vista .acoes,body.vista .linha:first-child .preco{display:none}
+body.apresenta #painel{display:none}body.apresenta #dica,body.apresenta #joy{visibility:hidden}
 @media(max-width:379px){.ficha{font-size:14px;gap:2px 10px}#painel h2{font-size:19px}.preco{font-size:21px}#modos button{font-size:12px}}
 @media(max-height:700px){#modos{margin-top:10px}#modos button{min-height:50px}#ctrl{margin-top:8px;min-height:50px}#ctrl p{font-size:14px;line-height:1.3}.acoes{margin-top:8px}.zap{min-height:46px}}
 @media(min-width:860px){
@@ -97,7 +110,7 @@ body.capa #painel,body.capa header,body.capa #rotulos{display:none}
 </head>
 <body>
 <canvas id="cena" aria-label="Maquete 3D. Arraste para girar e use dois dedos para aproximar."></canvas>
-<div id="veu"></div><div id="planta2" hidden></div><div id="rotulos"></div>
+<div id="veu"></div><div id="planta2" hidden></div><div id="rotulos"></div><div id="lugares" hidden></div><div id="regua" hidden></div><p id="legenda2" hidden></p>
 <header>
   <span id="marca"></span>
   <button class="redondo" id="voltar">Fechar</button>

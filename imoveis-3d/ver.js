@@ -6,6 +6,7 @@ import { criarBairro } from './bairro.js';
 import { posSol, LADO, prontas, contato } from './real.js';
 import { criarFino } from './fino.js';
 import { criarAndar } from './andar.js';
+import { criarAltura } from './altura.js';
 import { criarFilme } from './filme.js';
 import { criarPredio } from './predio.js';
 import { carregaMoveis, aoChegar, ESTILOS } from './moveis.js';
@@ -38,7 +39,7 @@ const ceu = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.Shad
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` }));
-cena.add(ceu);
+ceu.renderOrder = -20; cena.add(ceu);
 const hemi = new THREE.HemisphereLight('#fff', '#b8ada0', 1), sol = new THREE.DirectionalLight('#fff', 3);
 sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .04; cena.add(hemi, sol, sol.target);
 
@@ -47,6 +48,7 @@ const casa = fixa ? casaPioneiro() : criarCasaPlanta(X.plan, { apto: apto || !!p
 const TORRE = predio && criarPredio({ casa, R, ...predio }); if (TORRE) cena.add(TORRE.grupo);
 const G = TORRE ? TORRE.medidas : casa.medidas, bairro = criarBairro({ larg: G.L, fundo: G.F }); cena.add(bairro.grupo); bairro.grupo.visible = !apto; bairro.frente(false);
 if (apto) { const m = new THREE.Mesh(new THREE.CircleGeometry(400, 48).rotateX(-Math.PI / 2).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: '#8C93A3', roughness: 1 })); m.receiveShadow = true; cena.add(m); }
+let cidade = null; if (TORRE) { cam.far = 9000; ceu.material.depthTest = false; }
 let envH = null; const pm = new THREE.PMREMGenerator(R); let envT = null;
 function reflexo() { // céu daquela hora refletido nos vidros
   const p = pm, s = new THREE.Scene(); const m = ceu.clone(); m.scale.setScalar(.05); s.add(m);
@@ -63,7 +65,7 @@ function setHora(h) {
   const noite = THREE.MathUtils.smoothstep(h, 17.6, 19.2), a = (h - 5.7) / 13 * Math.PI, d = noite >= .95 ? new THREE.Vector3(-.5, .8, .5) : FRENTE != null ? posSol(h, FRENTE) : new THREE.Vector3(Math.cos(a), Math.max(.07, Math.sin(a) * 1.15), .62); if (noite < .95) d.y = Math.max(.05, d.y);
   d.normalize(); ceuU.sol.value.copy(d); ceuU.sc.value.copy(sol.color).multiplyScalar(noite >= .95 ? .06 : 1);
   sol.userData.d = d; hemi.color.copy(ceuU.a.value).lerp(cB.set('#ffffff'), .55); hemi.intensity = THREE.MathUtils.lerp(1.15, .5, noite); cena.environmentIntensity = THREE.MathUtils.lerp(.42, .07, noite);
-  expo = THREE.MathUtils.lerp(.92, 1.15, noite); R.toneMappingExposure = expo; casa.setNoite(noite); TORRE?.setNoite(noite); bairro.setNoite(noite); envHd = null; if (envH == null || Math.abs(envH - h) > .6) reflexo(); luzBase(); mirarSol(); suja();
+  expo = THREE.MathUtils.lerp(.92, 1.15, noite); R.toneMappingExposure = expo; casa.setNoite(noite); TORRE?.setNoite(noite); if (TORRE && estado.modo === 'vista') casa.M.vidro.emissiveIntensity = 0; cidade?.noite(noite); cidade?.agua(ceuU.b.value); bairro.setNoite(noite); envHd = null; if (envH == null || Math.abs(envH - h) > .6) reflexo(); luzBase(); mirarSol(); suja();
 }
 // imagem parada: soma muitas luzes do céu e do sol, como em estúdio (fino.js)
 const domo = new THREE.DirectionalLight('#fff', 0); domo.castShadow = true; domo.shadow.mapSize.set(1024, 1024); domo.shadow.bias = -.0006; domo.shadow.normalBias = .05; cena.add(domo, domo.target);
@@ -136,8 +138,8 @@ function luzDentro(d) {
 
 // ---------- telas
 const IC = { fachada: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6', dentro: 'M4 5h16v14H4zM12 5v6M12 15v4M4 13h5M16 13h4', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4', obra: 'M3 20h18M5 20V9h14v11M5 14.5h14M12 9v5.5M8.5 14.5V20M15.5 14.5V20M8 5h8', tour: 'M5 4.5v15l14-7.5z', fotos: 'M3.5 7h4l1.5-2.5h6L16.500 7h4v12.500h-17zM12 9.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z' };
-IC.andar = 'M12 3.500a2 2 0 100 4 2 2 0 000-4zM9 21l2-6-2.500-2.500L10 8.500h3.500L16 12l2.500 1M13.500 14l2 7M8.500 12.500 6 13.500'; IC.corte = 'M5 21V3h7v18M12 3l7 3v15H5M8 7h1.500M8 11h1.500M8 15h1.500'; IC.andares = 'M12 3 3 7.500l9 4.500 9-4.500zM3 12l9 4.500L21 12M3 16.500 12 21l9-4.500';
-const MODOS = TORRE ? [['fachada', 'Prédio'], ['andares', 'Andares'], ['andar', 'Entrar'], ['corte', 'Corte'], ['obra', 'Obra'], ['sol', 'Sol']] : [!apto && ['fachada', 'Fachada'], ['andar', 'Entrar'], ['dentro', 'Planta'], ['sol', 'Sol'], temObra && ['obra', 'Obra'], FOTOS.length && ['fotos', 'Fotos']].filter(Boolean);
+IC.andar = 'M12 3.500a2 2 0 100 4 2 2 0 000-4zM9 21l2-6-2.500-2.500L10 8.500h3.500L16 12l2.500 1M13.500 14l2 7M8.500 12.500 6 13.500'; IC.vista = 'M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 100 6 3 3 0 000-6z'; IC.corte = 'M5 21V3h7v18M12 3l7 3v15H5M8 7h1.500M8 11h1.500M8 15h1.500'; IC.andares = 'M12 3 3 7.500l9 4.500 9-4.500zM3 12l9 4.500L21 12M3 16.500 12 21l9-4.500';
+const MODOS = TORRE ? [['fachada', 'Prédio'], ['vista', 'Vista'], ['andares', 'Abrir'], ['andar', 'Entrar'], ['obra', 'Obra'], ['sol', 'Sol']] : [!apto && ['fachada', 'Fachada'], ['andar', 'Entrar'], ['dentro', 'Planta'], ['sol', 'Sol'], temObra && ['obra', 'Obra'], FOTOS.length && ['fotos', 'Fotos']].filter(Boolean);
 const FASES = [[0, 'Terreno limpo'], [.1, 'Fundação'], [.2, 'Paredes subindo'], [.49, 'Laje e telhado'], [.6, 'Reboco'], [.74, 'Pintura e muro da frente'], [.84, 'Portas, vidros e acabamento'], [.96, 'Casa pronta']];
 const fmt = (h) => `${Math.floor(h)}h${f2(Math.floor((h % 1) * 4) * 15)}`;
 const periodo = (h) => h < 11.5 ? 'Manhã' : h < 13.5 ? 'Meio-dia' : h < 17 ? 'Tarde' : h < 18.8 ? 'Pôr do sol' : 'Noite';
@@ -155,9 +157,10 @@ function controles() {
   else if (m === 'obra') { e.innerHTML = `<div class="tocador"><button class="bt" id="oplay"></button><div><div class="rot"><label for="ob" id="ol"></label></div><input type="range" id="ob" min="0" max="1" step="0.002"></div></div>`; $('ob').oninput = (ev) => { obra.on = false; quadroObra(+ev.target.value); }; $('oplay').onclick = () => { if (obra.p >= .999) obra.p = 0; obra.on = !obra.on; quadroObra(obra.p); }; quadroObra(obra.p); }
   else if (m === 'tour') { e.innerHTML = '<div class="tocador"><button class="bt" id="tp"></button><div><div class="rot"><span id="tl"></span></div><div class="barra"><i id="tb"></i></div></div></div>'; $('tp').onclick = () => { if (tour.t >= 1) tour.t = 0; tour.on = !tour.on; $('tp').textContent = tour.on ? 'Pausar' : 'Continuar'; suja(); }; $('tp').textContent = 'Pausar'; }
   else if (m === 'andar') ctrlAndar(e);
-  else if (TORRE && (m === 'andares' || m === 'corte')) TORRE.controles(m, e, { suja: () => { R.shadowMap.needsUpdate = true; suja(); }, entrar: () => modo('andar') });
+  else if (TORRE && ['fachada', 'andares', 'vista'].includes(m)) ALT.controles(m, e);
+  else if (TORRE && m === 'corte') TORRE.controles(m, e, { suja: () => { R.shadowMap.needsUpdate = true; suja(); }, entrar: () => modo('andar') });
   else if (m === 'dentro') { e.innerHTML = `<div class="linha" style="align-items:center"><p style="margin:0">${casa.comodos.some(c => c.foto) ? 'Toque no cômodo para ver a foto real. ' : ''}${X.projeto ? 'Divisão conforme o projeto' : 'Medidas aproximadas'}, móveis só para noção de espaço.</p><button class="bt vaz" id="mov"></button></div>`; const t = () => $('mov').textContent = casa.moveis.visible ? 'Sem móveis' : 'Com móveis'; t(); $('mov').onclick = () => { casa.moveis.visible = !casa.moveis.visible; if (!apto) casa.carro.visible = casa.moveis.visible; R.shadowMap.needsUpdate = true; t(); suja(); }; }
-  else e.innerHTML = TORRE ? `<p style="margin:0">Prédio de exemplo, criado para demonstração. Em <b>Andares</b>, escolha a altura e entre no apartamento.</p>` : `<p style="margin:0">Arraste para girar e use dois dedos para chegar perto. ${X.projeto ? 'Paredes, portas e fachada seguem as medidas do projeto; cores ilustrativas.' : 'Maquete ilustrativa, feita a partir da planta e das fotos.'}</p>`;
+  else e.innerHTML = `<p style="margin:0">Arraste para girar e use dois dedos para chegar perto. ${X.projeto ? 'Paredes, portas e fachada seguem as medidas do projeto; cores ilustrativas.' : 'Maquete ilustrativa, feita a partir da planta e das fotos.'}</p>`;
 }
 // ---------- plantinha no canto: mostra o cômodo em que a pessoa está
 const PLT = $('planta2'); let pltAt = -9;
@@ -216,12 +219,13 @@ function modo(m, seg) {
   if (m === 'fotos') return fotos(1);
   if (estado.modo === 'obra' && m !== 'obra') { obra.on = false; quadroObra(1); }
   if (estado.modo === 'tour' && m !== 'tour') { tour.on = false; $('veu').style.opacity = 0; casa.folhas.forEach(f => { f.piv.visible = true; }); corte = 0; casa.setCorte(0); if (horaAntes != null) { hora = horaAntes; horaAntes = null; setHora(hora); } casa.setTour(false); cam.fov = 45; cam.updateProjectionMatrix(); orb.target.set(0, 1.5, MEIO); }
-  if (estado.modo === 'andar' && m !== 'andar') saiAndar();
-  if (TORRE) { TORRE.modo(m); if (m === 'andares') { VISTAS.andares = TORRE.foco(); TORRE.aoEscolher = () => { const [c] = TORRE.foco(), dy = c[1] - orb.target.y; anim = null; orb.target.y += dy; cam.position.y += dy; }; } corte = corteAlvo = m === 'andares' ? 1 : 0; }
-  estado.modo = m; pltAt = -9; plantinha(); orb.enabled = m !== 'tour' && m !== 'andar'; casa.dentro = m === 'dentro'; cena.environment = envT?.texture || null; document.body.classList.toggle('andando', m === 'andar'); foco = null; bairro.fios.visible = m !== 'dentro'; if (!TORRE) corteAlvo = m === 'dentro' ? 1 : 0;
+  if (estado.modo === 'andar' && m !== 'andar') saiAndar(); if (estado.modo === 'vista' && m !== 'vista') { cam.fov = 45; cam.updateProjectionMatrix(); orb.target.set(0, 1.5, MEIO); }
+  if (TORRE) { TORRE.modo(m); ALT.aoModo(m); if (m === 'andares') { VISTAS.andares = TORRE.foco(); TORRE.aoEscolher = () => { const [c] = TORRE.foco(), dy = c[1] - orb.target.y; anim = null; orb.target.y += dy; cam.position.y += dy; }; } corte = corteAlvo = m === 'andares' ? 1 : 0; }
+  estado.modo = m; pltAt = -9; plantinha(); orb.enabled = !['tour', 'andar', 'vista'].includes(m); casa.dentro = m === 'dentro'; cena.environment = envT?.texture || null; document.body.classList.toggle('andando', m === 'andar'); foco = null; bairro.fios.visible = m !== 'dentro'; if (!TORRE) corteAlvo = m === 'dentro' ? 1 : 0;
   document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (m === 'tour' ? 'andar' : m))); controles(); medir(); if (m !== 'andar') setHora(m === 'fachada' || m === 'dentro' || m === 'obra' ? (m === 'fachada' ? hora : Math.min(hora, 16.6)) : hora);
   if (m === 'tour') { anim = null; corte = 0; casa.setCorte(0); cam.fov = innerWidth < innerHeight ? 82 : 60; cam.updateProjectionMatrix(); tour.on = true; horaAntes ??= hora; tourAt = -9; quadroTour(0); }
   else if (m === 'andar') entraAndar();
+  else if (m === 'vista') { anim = null; ALT.entraVista(); const o = casa.off; foco = [o.x, o.y, o.z + MEIOC, 16]; mirarSol(); }
   else vista(m, seg);
   if (m === 'obra') { obra.p = 0; obra.on = true; quadroObra(0); }
 }
@@ -253,7 +257,7 @@ function rotulos() { const ocup = []; for (const r of rot) { let v = r.quando(),
 
 R.domElement.addEventListener('pointerdown', () => { anim = null; });
 orb.addEventListener('change', () => suja());
-addEventListener('resize', () => { medir(); if (!['tour', 'andar'].includes(estado.modo)) vista(estado.modo, 0); });
+addEventListener('resize', () => { medir(); if (!['tour', 'andar', 'vista'].includes(estado.modo)) vista(estado.modo, 0); });
 
 // ---------- laço: só desenha quando algo muda
 const suave = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -262,22 +266,28 @@ function passo(dt) {
   if (corte !== corteAlvo) { corte = calmo ? corteAlvo : THREE.MathUtils.clamp(corte + Math.sign(corteAlvo - corte) * dt / 1.5, 0, 1); casa.setCorte(corte); R.shadowMap.needsUpdate = true; suja(); }
   if (obra.on) { quadroObra(obra.p + dt / 13); if (obra.p >= 1) { obra.on = false; quadroObra(1); } }
   if (tour.on && $('foto').hidden) { quadroTour(Math.min(1, tour.t + dt / casa.tour.dur)); if (tour.t >= 1) { tour.on = false; $('tp').textContent = 'Ver de novo'; } }
-  if (estado.modo === 'andar') { if (andar.passo(dt)) ritmo(dt); plantinha(); } else if (estado.modo !== 'tour') orb.update(dt);
-  if (quente > 0) { quente--; fino.zera(); R.render(cena, cam); rotulos(); }
-  else if (!obra.on && !(tour.on && $('foto').hidden) && !document.hidden) fino.passo();
+  ALT?.passo(dt);
+  if (estado.modo === 'andar') { if (andar.passo(dt)) ritmo(dt); plantinha(); } else if (orb.enabled) orb.update(dt);
+  if (quente > 0) { quente--; fino.zera(); R.render(cena, cam); rotulos(); ALT?.rotula(); }
+  else if (!obra.on && !(cidade && !['andar', 'andares'].includes(estado.modo)) && !ALT?.rodando && !(tour.on && $('foto').hidden) && !document.hidden) fino.passo();
 }
 // aparelho apertado: baixa um pouco a nitidez enquanto anda, para não engasgar
 let lentos = 0, quadros = 0; function ritmo(dt) { quadros++; if (dt > .03) lentos++; if (quadros < 24) return; const r = R.getPixelRatio(); if (lentos > 11 && r > 1) { R.setPixelRatio(Math.max(1, r - .3)); medir(); } quadros = lentos = 0; }
 let ult = 0; const teste = new URLSearchParams(location.search).has('teste');
 const laco = (t) => { if (window.maquete?.para) return void requestAnimationFrame(laco); passo(Math.min(.05, (t - ult) / 1000)); ult = t; requestAnimationFrame(laco); };
 
+const ALT = TORRE && criarAltura({ TORRE, casa, cam, cena, R, suja, calmo, estado, modo, setHora, pegaHora: () => hora, quadroObra, obra, area, frente: FRENTE ?? 0, lado: LADO });
+async function trazCidade() { // a cidade do mapa entra depois que o prédio já está na tela
+  const { criarVista } = await import('./vista.js'), { C } = await import('./cidade-dados.js'), [lo, la] = predio.geo, L = 80; let viu = false;
+  const c = await criarVista({ R, geo: [(lo - C.LO0) * C.KX, -(la - C.LA0) * C.KZ], frente: FRENTE ?? 0, centro: MEIO, livre: [-L, L, -72, 86], pronto: () => suja() }); cidade = c; cena.add(c.grupo); bairro.longe.forEach(m => m.visible = false); cena.fog.near = 700; cena.fog.far = 5200; c.noite(casa.noite); c.agua(ceuU.b.value); ALT.comCidade(c); envHd = null; suja(3);
+}
 sol.userData.d = new THREE.Vector3(0, 1, 0); casa.setCorte(0); casa.setObra(1); casa.setTour(false); TORRE?.setObra(1); TORRE?.modo('fachada');
 await prontas(); montaPlantinha(); painel(); setHora(hora); if (apto) { corte = corteAlvo = 1; casa.setCorte(1); casa.dentro = true; casa.setNoite(0); } vista(estado.modo, 0);
-passo(.016); $('carrega').classList.add('fim'); setTimeout(() => $('carrega').remove(), 700); pede({ tipo: 'aberto' });
+passo(.016); $('carrega').classList.add('fim'); setTimeout(() => $('carrega').remove(), 700); ALT?.aoModo('fachada'); if (TORRE && predio.geo) window.maqCidade = trazCidade().catch(e => console.error(e)); pede({ tipo: 'aberto' });
 // capa: foto da maquete para usar no cartão da vitrine
 addEventListener('message', (e) => { if (e.source !== parent || e.data?.tipo !== 'capa') return; const c = capa(); c.toBlob(b => pede({ tipo: 'capa', blob: b }), 'image/jpeg', .85); });
 function capa(m = 'dentro', w = 1200, h = 900, hr = 16.6, larg) { document.body.classList.add('capa'); const antes = [corte, hora]; setHora(hr); const k = m === 'dentro' ? 1 : 0; casa.setCorte(k); R.shadowMap.needsUpdate = true; R.setPixelRatio(1); R.setSize(w, h, false); cam.fov = 40; cam.aspect = w / h; cam.clearViewOffset(); const [c, d, l] = VISTAS[m], t = Math.tan(THREE.MathUtils.degToRad(20)); let dir = m === 'dentro' ? [.75, 1.15, 1] : d; const dist = Math.max((larg || l * (m === 'dentro' ? 1.15 : 1)) / 2 / t / cam.aspect, (m === 'dentro' ? G.P * 1.05 : 0) / 2 / t); cam.position.set(...dir).normalize().multiplyScalar(dist).add(new THREE.Vector3(...c)); cam.lookAt(...c); cam.updateProjectionMatrix(); const some = [bairro.fios, m === 'fachada' && casa.carro].filter(Boolean), era = some.map(x => x.visible); some.forEach(x => x.visible = false); fino.agora(32); some.forEach((x, i) => x.visible = era[i]); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(R.domElement, 0, 0); casa.setCorte(antes[0]); setHora(antes[1]); R.setPixelRatio(Math.min(devicePixelRatio, 2)); cam.fov = 45; document.body.classList.remove('capa'); medir(); return o; }
-if (teste) window.maquete = { lamp, lampada, andar, TORRE, sala: (i) => { andar.comodo(i); for (let k = 0; k < 900; k++) andar.passo(.03); }, luzDentro, fino, cam, sol, hemi, cena, passo, modo, setHora, quadroObra, quadroTour, obra, tour, vista, capa, R, corte: (k) => { corte = corteAlvo = k; casa.setCorte(k); R.shadowMap.needsUpdate = true; }, suja, casa, olha: (x, y, z, a, b, c) => { anim = null; cam.position.set(x, y, z); orb.target.set(a, b, c); orb.update(); } };
+if (teste) window.maquete = { ALT, orb, lamp, lampada, andar, TORRE, sala: (i) => { andar.comodo(i); for (let k = 0; k < 900; k++) andar.passo(.03); }, luzDentro, fino, cam, sol, hemi, cena, passo, modo, setHora, quadroObra, quadroTour, obra, tour, vista, capa, R, corte: (k) => { corte = corteAlvo = k; casa.setCorte(k); R.shadowMap.needsUpdate = true; }, suja, casa, olha: (x, y, z, a, b, c) => { anim = null; cam.position.set(x, y, z); orb.target.set(a, b, c); orb.update(); } };
 else requestAnimationFrame(laco);
 
 // ---------- casa do Pioneiro, modelada à mão, com o tour dela

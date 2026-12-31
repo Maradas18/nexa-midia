@@ -21,6 +21,7 @@ export function criarBairro({ larg = 12, fundo = 25 } = {}) {
   // lavoura de soja em volta, terra vermelha e quadras
   plano(-420, 420, -420, 420, -.12, std('#ffffff', 1, { map: textura(256, (c, n) => { c.fillStyle = '#7E9A3F'; c.fillRect(0, 0, n, n); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#6C8A34' : '#93AC52'; c.fillRect(i * 16, 0, 7, n); } }, 90, 90) }));
   for (const [x, z, l, p, c] of [[-200, -160, 150, 120, '#C9A95A'], [190, -190, 160, 130, '#A65A33'], [220, 60, 150, 150, '#5F8A34'], [-220, 90, 160, 160, '#B9C26A'], [0, 240, 190, 150, '#4F7D34']]) plano(x - l / 2, x + l / 2, z - p / 2, z + p / 2, -.08, std(c, 1));
+  const longe = g.children.slice(); // campo de mentira: some quando entra a cidade do mapa
   plano(-LX - 14, LX + 14, -72, 86, -.04, real({ mapa: 'terra', roughness: 1, color: '#e2d6c8' }, { m: 4 }));
   plano(-LX - 14, LX + 14, 13, 38, -.02, real({ mapa: 'grama', roughness: 1, color: '#e6dcc0' }, { m: 2.6 }));
   const asf = real({ mapa: 'asfalto', relevo: 'asfalto_n', forca: .6, roughness: .92 }, { m: 2.6 }), calc = real({ mapa: 'concreto', relevo: 'concreto_n', forca: .6, roughness: .92 }, { m: 3 }), faixa = std('#E9E4D2', .9);
@@ -74,5 +75,5 @@ export function criarBairro({ larg = 12, fundo = 25 } = {}) {
   for (const [y, k] of [[6.9, -.05], [6.55, .1], [5.6, 0]]) cab2.push([0, y, 1.1 + k, 130, .018, .018, '#2b2b2b']); const fios = inst(cubo, std('#fff'), cab2); fios.castShadow = false;
   inst(cubo, std('#fff'), postes); const lampadas = inst(cubo, std('#fff', .5, { emissive: '#FFD08A', emissiveIntensity: 0 }), cab);
 
-  return { grupo: g, fios, frente(v) { outro.visible = v; }, setNoite(n) { mVid.emissiveIntensity = n * .9; lampadas.material.emissiveIntensity = n * 4; } };
+  return { grupo: g, longe, fios, frente(v) { outro.visible = v; }, setNoite(n) { mVid.emissiveIntensity = n * .9; lampadas.material.emissiveIntensity = n * 4; } };
 }
