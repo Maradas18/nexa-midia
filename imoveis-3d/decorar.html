@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Decorar com IA · Nexa Imóveis 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1017">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icone.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--lima:#C6FF3D;--azul:#4D7CFF;--ink:#F4F6FB;--dim:rgba(244,246,251,.72);--sat:env(safe-area-inset-top,0px);--sai:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0D1017}
+body{font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
+/* foto */
+#palco{position:fixed;inset:0;overflow:hidden;touch-action:none}
+.cam{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .9s ease,filter .9s ease,transform 6s ease}
+.cam.sai{opacity:0;filter:blur(14px) brightness(1.15);transform:scale(1.06)}
+.cam.vivo{transform:scale(1.04)}
+#depois{clip-path:inset(0 0 0 var(--corte,0%))}
+#linha{position:absolute;top:0;bottom:0;left:var(--corte,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.8);z-index:3}
+#linha b{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2px solid #fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.rot{position:absolute;top:calc(var(--sat) + 170px);z-index:3;font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:99px;background:rgba(13,16,23,.6);backdrop-filter:blur(8px)}
+#rotA{left:14px}#rotD{right:14px;color:var(--lima)}
+#veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,16,23,.7),rgba(13,16,23,0) 22%,rgba(13,16,23,0) 52%,rgba(13,16,23,.85));pointer-events:none;z-index:2}
+/* vidro */
+.vidro{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08));backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4);border-radius:24px}
+header{position:fixed;left:12px;right:12px;top:calc(var(--sat) + 12px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px}
+header .ic{width:38px;height:38px;border-radius:12px;background:var(--lima);color:#0D1017;display:grid;place-items:center;font-weight:900;flex:none}
+header h1{margin:0;font-size:16px;font-weight:800;line-height:1.15}
+header p{margin:0;font-size:12.5px;color:var(--dim)}
+header .x{margin-left:auto;width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.25);font-size:22px;flex:none}
+#selo{position:fixed;left:14px;top:calc(var(--sat) + 128px);z-index:4;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(13,16,23,.72);color:#fff;letter-spacing:.02em}
+#selo i{color:var(--lima);font-style:normal}
+/* painel inferior */
+#painel{position:fixed;left:10px;right:10px;bottom:calc(var(--sai) + 10px);z-index:5;padding:12px;display:grid;gap:10px;max-width:620px;margin:0 auto}
+.lin{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.lin::-webkit-scrollbar{display:none}
+.tit{font:800 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+.com{flex:none;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);font-weight:700;font-size:13.5px;transition:background .25s,border-color .25s}
+.com img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.com[aria-pressed=true]{background:rgba(198,255,61,.22);border-color:var(--lima)}
+.est{flex:1 0 118px;text-align:left;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);transition:transform .2s,background .25s,border-color .25s}
+.est b{display:block;font-size:14.5px}.est small{display:block;font-size:11.5px;color:var(--dim);line-height:1.25;margin-top:2px}
+.est[aria-pressed=true]{background:var(--lima);color:#0D1017;border-color:var(--lima)}.est[aria-pressed=true] small{color:rgba(13,16,23,.7)}
+.est:disabled{opacity:.55}.est .eb{display:inline-block;margin-top:5px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.18)}
+.est:active{transform:scale(.97)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.luz{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(0,0,0,.22)}
+.luz input{flex:1;accent-color:var(--lima);height:28px}
+.luz span{font-size:18px}
+.cores{display:flex;gap:8px;padding:8px 10px;border-radius:16px;background:rgba(0,0,0,.22)}
+.cor{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.5);position:relative}
+.cor[aria-pressed=true]{border-color:var(--lima);box-shadow:0 0 0 3px rgba(198,255,61,.35)}
+.cor:disabled{opacity:.4}
+.acoes{display:flex;gap:8px}
+.bt{flex:1;min-height:46px;border-radius:14px;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bt.pri{background:var(--lima);color:#0D1017;text-decoration:none}.bt.sec{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.2)}
+.bt[aria-pressed=true]{background:#fff;color:#0D1017}
+#aviso{position:fixed;left:50%;top:calc(var(--sat) + 90px);transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:12px;background:rgba(251,191,36,.95);color:#1a1300;font-weight:800;font-size:12.5px;white-space:nowrap}
+#toast{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(.9);z-index:6;padding:14px 18px;border-radius:18px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mao{position:fixed;z-index:7;font-size:54px;pointer-events:none;opacity:0;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1),opacity .3s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#mao.tap{animation:tap .35s ease}
+@keyframes tap{50%{transform:scale(.82)}}
+@media(min-width:900px){#painel{bottom:20px}}
+@media(max-width:600px){.est small{display:none}.est{flex:0 0 auto;padding:9px 14px}.com img{width:34px;height:34px}#painel{gap:8px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.cam,#mao{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="palco" aria-label="Foto do cômodo">
+  <div class="cam" id="antes" role="img"></div>
+  <div class="cam" id="depois" role="img"></div>
+  <div id="linha" hidden><b aria-hidden="true">⇆</b></div>
+  <span class="rot" id="rotA" hidden>Como está</span><span class="rot" id="rotD" hidden>Decorada</span>
+  <div id="veu"></div>
+</div>
+<header class="vidro"><span class="ic">IA</span><div><h1 id="titulo">Decorar com IA</h1><p id="sub"></p></div><button class="x" id="fechar" aria-label="Fechar">×</button></header>
+<div id="aviso" hidden></div>
+<div id="selo" hidden><i>●</i> Imagem ilustrativa: móveis não inclusos</div>
+<section id="painel" class="vidro" aria-label="Controles de decoração">
+  <div class="tit">Cômodo</div>
+  <div class="lin" id="comodos" role="group" aria-label="Cômodo"></div>
+  <div class="tit">Estilo</div>
+  <div class="lin" id="estilos" role="group" aria-label="Estilo"></div>
+  <div class="duo" id="extras">
+    <label class="luz" id="luzBox"><span aria-hidden="true">☀️</span><input type="range" id="luz" min="0" max="1" step="1" value="0" aria-label="Luz: dia ou noite"><span aria-hidden="true">🌙</span></label>
+    <div class="cores" id="cores" role="group" aria-label="Cor do sofá"></div>
+  </div>
+  <div class="acoes"><button class="bt sec" id="comparar" aria-pressed="false">⇆ Antes e depois</button><a class="bt pri" id="zap" target="_blank" rel="noopener">Quero ver essa casa</a></div>
+</section>
+<div id="toast" class="vidro" role="status"></div>
+<div id="mao" aria-hidden="true">👆</div>
+<script type="module">
+import { DECORAR, ESTILOS, SOFA } from './decorar-dados.js';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const chave=qs.get('imovel')||Object.keys(DECORAR)[0];
+const IM=DECORAR[chave];
+const DEMO=qs.get('demo')==='1';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!IM){document.body.innerHTML='<p style="padding:30px">Imóvel não encontrado.</p>';throw 0}
+// prévia: filtros só para ver a tela funcionando antes das imagens da IA
+const FILTRO={moderno:'contrast(1.12) saturate(.75) brightness(.96)',aconchegante:'sepia(.35) saturate(1.25) brightness(1.02)',clean:'brightness(1.12) saturate(.6) contrast(.95)'};
+let st={c:0,e:'vazio',noite:false,sofa:'original',comp:false,corte:50};
+$('titulo').textContent='Decorar com IA';$('sub').textContent=IM.nome+' · '+IM.cidade;
+$('zap').href='https://wa.me/'+IM.zap+'?text='+encodeURIComponent('Olá! Vi a '+IM.nome+' decorada no Nexa Imóveis 3D e quero visitar.');
+if(!IM.pronto){$('aviso').hidden=false;$('aviso').textContent=DEMO?'Prévia interna · simulação sem as imagens da IA':'Prévia interna · imagens da IA chegam em breve'}
+$('fechar').onclick=()=>{history.length>1?history.back():location.href='./'};
+function com(){return IM.comodos[st.c]}
+function arquivo(){const c=com();if(st.e==='vazio')return c.base;
+  if(c.sofa&&st.sofa!=='original'&&c.sofa[st.sofa])return c.sofa[st.sofa];
+  if(st.noite&&c.noite&&c.noite[st.e])return c.noite[st.e];
+  return c.estilos[st.e]||null}
+function disponivel(e){const c=com();return e==='vazio'||!!c.estilos[e]||DEMO}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1600)}
+function pinta(el,src,filtro){el.style.backgroundImage=`url("${src}")`;el.style.filter=filtro||''}
+function mostra(){const c=com(),real=arquivo();
+  const src=real||c.base,fil=(!real&&DEMO&&st.e!=='vazio')?FILTRO[st.e]+(st.noite?' brightness(.55) sepia(.4) hue-rotate(-10deg)':''):(st.noite&&!real?'':'');
+  const d=$('depois'),a=$('antes');
+  pinta(a,c.base,'');
+  if(st.comp){d.classList.remove('sai');pinta(d,src,fil);d.style.setProperty('--corte',st.corte+'%');$('palco').style.setProperty('--corte',st.corte+'%')}
+  else{d.style.removeProperty('--corte');$('palco').style.removeProperty('--corte');
+    if(RM){pinta(d,src,fil)}else{d.classList.add('sai');setTimeout(()=>{pinta(d,src,fil);d.classList.remove('sai');d.classList.add('vivo')},380)}}
+  $('linha').hidden=$('rotA').hidden=$('rotD').hidden=!st.comp;
+  $('selo').hidden=st.e==='vazio';
+  // botões
+  document.querySelectorAll('.com').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.c));
+  document.querySelectorAll('.est').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===st.e));
+  const temNoite=c.noite&&Object.keys(c.noite).length>0;$('luzBox').hidden=!temNoite;$('luz').disabled=st.e==='vazio';
+  $('cores').hidden=!c.sofa;document.querySelectorAll('.cor').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===st.sofa);b.disabled=st.e==='vazio'});
+  $('extras').hidden=!temNoite&&!c.sofa;$('comparar').setAttribute('aria-pressed',st.comp)}
+function monta(){const c=com();
+  $('comodos').innerHTML=IM.comodos.map((x,i)=>`<button class="com" data-i="${i}" aria-pressed="false"><img src="${esc(x.base)}" alt="">${esc(x.nome)}</button>`).join('');
+  $('estilos').innerHTML=ESTILOS.map(([k,n,d])=>{const ok=disponivel(k);return `<button class="est" data-e="${k}" aria-pressed="false" ${ok?'':'disabled'}><b>${n}</b><small>${d}</small>${ok?'':'<span class="eb">em breve</span>'}</button>`}).join('');
+  $('cores').innerHTML=SOFA.map(([k,n,h])=>`<button class="cor" data-s="${k}" style="background:${h}" aria-label="Sofá ${n}" aria-pressed="false"></button>`).join('');
+  document.querySelectorAll('.com').forEach(b=>b.onclick=()=>{st.c=+b.dataset.i;if(!disponivel(st.e))st.e='vazio';st.sofa='original';monta()});
+  document.querySelectorAll('.est').forEach(b=>b.onclick=()=>{st.e=b.dataset.e;mostra();if(st.e!=='vazio')toast(b.querySelector('b').textContent)});
+  document.querySelectorAll('.cor').forEach(b=>b.onclick=()=>{const c=com();if(!c.sofa[b.dataset.s]&&b.dataset.s!=='original'&&!DEMO){toast('Cor em breve');return}st.sofa=b.dataset.s;mostra()});
+  mostra()}
+$('luz').oninput=e=>{st.noite=e.target.value==='1';mostra();toast(st.noite?'Noite':'Dia')};
+$('comparar').onclick=()=>{if(st.e==='vazio'){const p=ESTILOS.find(([k])=>k!=='vazio'&&disponivel(k));if(!p){toast('Escolha um estilo primeiro');return}st.e=p[0]}st.comp=!st.comp;st.corte=50;mostra()};
+// arrastar para comparar
+let arr=false;const palco=$('palco');
+function corte(x){const r=palco.getBoundingClientRect();st.corte=Math.max(2,Math.min(98,(x-r.left)/r.width*100));$('depois').style.setProperty('--corte',st.corte+'%');palco.style.setProperty('--corte',st.corte+'%')}
+palco.addEventListener('pointerdown',e=>{if(!st.comp)return;arr=true;palco.setPointerCapture(e.pointerId);corte(e.clientX)});
+palco.addEventListener('pointermove',e=>{if(arr)corte(e.clientX)});
+palco.addEventListener('pointerup',()=>arr=false);palco.addEventListener('pointercancel',()=>arr=false);
+addEventListener('keydown',e=>{if(!st.comp)return;if(e.key==='ArrowLeft'){st.corte=Math.max(2,st.corte-5);mostra()}if(e.key==='ArrowRight'){st.corte=Math.min(98,st.corte+5);mostra()}});
+monta();
+// mão de demonstração na primeira visita
+(async()=>{let visto=false;try{visto=localStorage.getItem('decorar-visto')}catch(e){}if(visto||RM)return;try{localStorage.setItem('decorar-visto','1')}catch(e){}
+  const alvo=[...document.querySelectorAll('.est')].find(b=>!b.disabled&&b.dataset.e!=='vazio');if(!alvo)return;const m=$('mao'),r=alvo.getBoundingClientRect();
+  m.style.left=(innerWidth-70)+'px';m.style.top=(innerHeight*.55)+'px';await new Promise(r=>setTimeout(r,900));m.style.opacity=1;m.style.left=(r.left+r.width/2-18)+'px';m.style.top=(r.top+r.height/2-10)+'px';
+  await new Promise(r=>setTimeout(r,1000));m.classList.add('tap');alvo.click();await new Promise(r=>setTimeout(r,1300));m.style.opacity=0})();
+</script>
+</body>
+</html>
