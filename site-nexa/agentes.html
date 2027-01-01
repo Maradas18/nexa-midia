@@ -167,7 +167,87 @@ em{background:none;-webkit-background-clip:border-box;background-clip:border-box
   </div>
  </section>
 </main>
-<footer>Nexa IA · Primavera do Leste – MT · Simulação ilustrativa: os textos são exemplos, não resultados de clientes.</footer>
+<section class="wrap mapa" id="mapa" style="padding-bottom:50px">
+<style>
+.mapa{display:block}.mapa .mh{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin:10px 0 14px}
+.mapa .kick{display:inline-block;font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.mapa h2 em{font-style:normal;color:var(--lime)}
+.mstats{display:flex;gap:10px}.mstat{padding:10px 16px;border-radius:16px;background:var(--glass);border:1px solid rgba(255,255,255,.1);text-align:center;min-width:92px}
+.mstat b{display:block;font:800 28px Inter;color:var(--lime);line-height:1}.mstat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.mbox{position:relative;height:540px;overflow:hidden}#mapCv{position:absolute;inset:0;width:100%;height:100%}
+.mnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:6px;z-index:2;color:inherit;font:inherit}
+.mnode .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(13,16,23,.92) 70%);border:2px solid var(--c);box-shadow:0 0 0 6px rgba(0,0,0,.25),0 0 28px -4px var(--c);transition:transform .3s}
+.mnode:hover .ic,.mnode.sel .ic{transform:scale(1.12)}
+.mnode .nm{font:700 12.5px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--c);text-shadow:0 0 12px #000}
+.mnode .bd{font-size:11.5px;color:var(--dim)}
+.mcore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.mcore b{display:block;font:800 14px Inter;letter-spacing:.22em;color:#E9FFB0;text-shadow:0 0 18px rgba(198,255,61,.7);margin-top:118px}
+.mhint{position:absolute;right:16px;top:14px;text-align:center;font-size:12.5px;color:var(--dim)}
+.mdep{margin-top:14px;padding:18px;display:none}.mdep.on{display:block;animation:mpop .4s ease}
+@keyframes mpop{from{opacity:0;transform:translateY(10px)}}
+.mdep .dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.mdep h3{margin:0;font-size:22px}
+.mdep .tag{font-size:18px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c)}
+.mex{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+.mnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mnum{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mnum span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}.mnum b{display:block;font:800 28px Inter;color:var(--c)}
+.cargos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cargo{perspective:900px;height:270px;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.cargo .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.cargo.vira .in{transform:rotateY(180deg)}
+.cargo .fr,.cargo .bk{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:14px;overflow:hidden}
+.cargo .fr{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.01)),#161a26;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.cargo .bk{transform:rotateY(180deg);background:#F4F1E8;color:#151821;font-size:13px;line-height:1.4;overflow:auto}
+.cargo .av{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--c)}
+.cargo .rl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}.cargo h4{margin:0;font:800 20px Inter;color:var(--c)}
+.cargo .fr p{margin:0;font-size:13.5px;color:#cfd5ea}.cargo .vr{margin-top:auto;font-size:11.5px;color:var(--lime)}
+.cargo .bk h5{margin:0 0 6px;font:800 16px Inter}.cargo .bk dt{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#7a7466;margin-top:8px}.cargo .bk dd{margin:1px 0 0}.cargo .bk dd.ng{color:#b42318}
+.regra{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:rgba(198,255,61,.05);border:1px solid rgba(198,255,61,.18);margin-bottom:10px}
+.regra .n{font:800 14px Inter;color:var(--lime)}.regra q{display:block;color:var(--dim);font-size:13.5px;font-style:italic}.regra b{display:block;font-size:15px;margin-top:3px}
+.fluxo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13.5px;color:var(--dim)}.fluxo span{padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.05)}.fluxo i{font-style:normal;color:var(--lime)}
+@media(max-width:700px){.mstats{width:100%}.mstat{flex:1;min-width:0;padding:8px 6px}.mstat b{font-size:22px}.mstat span{font-size:9.5px}.mbox{height:470px}.mnode .ic{width:50px;height:50px;font-size:21px}.mnode .nm{font-size:10px;letter-spacing:.08em}.mcore b{margin-top:86px;font-size:12px}.mnum b{font-size:21px}.mnum span{font-size:10px;line-height:1.3;display:block}.cargo{height:220px}.mhint{display:none}}
+@media(prefers-reduced-motion:reduce){.cargo .in,.mdep.on{transition:none;animation:none}}
+</style>
+ <div class="mh"><div><span class="kick">O mapa da empresa</span><h2>Sua agência inteira <em>numa tela só</em></h2><p style="color:var(--dim);margin:6px 0 0">Toque num setor e veja os números e o cargo de cada agente. Exemplo de um negócio local.</p></div><div class="mstats"><div class="mstat"><b>5</b><span>setores</span></div><div class="mstat"><b>11</b><span>agentes</span></div><div class="mstat"><b>1</b><span>chefe: você</span></div></div></div>
+ <div class="glass mbox" id="mBox"><canvas id="mapCv" aria-hidden="true"></canvas><div class="mcore"><b>SEU NEGÓCIO</b></div><div id="mNodes"></div><div class="mhint">Toque num setor ↓</div></div>
+ <div class="glass mdep" id="mDep" aria-live="polite"></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion: reduce)").matches,DPR=Math.min(2,devicePixelRatio||1);
+const A={est:["🔎","#4da3ff","Estrategista","Estuda os vídeos dos concorrentes e descobre o que está dando certo no seu ramo.","Analisar concorrentes e sugerir testes.","Citar concorrente pelo nome.","Copiar vídeo ou texto de outra empresa.","Relatório do que testar na semana."],
+cop:["✍️","#C6FF3D","Copy","Escolhe os temas e escreve os ganchos e legendas do seu jeito de falar.","Escrever temas, ganchos e legendas.","Prometer preço, prazo ou resultado.","Publicar sozinho.","Pauta da semana pronta."],
+des:["🎨","#fb923c","Designer","Faz carrosséis, capas e artes com as suas fotos e as suas cores.","Escolher foto e layout dentro do seu padrão.","Mudar a sua identidade visual.","Usar logo ou personagem de outra marca.","Artes prontas para aprovar."],
+edi:["🎬","#f472b6","Editor","Corta, legenda e anima os vídeos com ritmo de agência.","Editar, legendar e fazer a capa.","Usar música que pode derrubar o post.","Entregar sem conferir quadro a quadro.","Reels editado e capa."],
+tra:["📣","#fbbf24","Gestor de tráfego","Monta cada anúncio com 3 começos e mostra qual traz mais clientes.","Preparar anúncios e ler os resultados.","Ligar o anúncio ou gastar verba.","Passar do limite de gasto.","Anúncios A, B e C pausados."],
+pub:["🚀","#60a5fa","Publicador","Posta no dia e na hora certos o que você aprovou.","Agendar o que foi aprovado.","Post fora da semana aprovada.","Mudar o texto aprovado.","Post no ar com o link."],
+ate:["💬","#a78bfa","Atendente","Lembra de cada cliente e deixa a resposta pronta para você mandar.","Montar lembretes e rascunhos.","Prometer desconto.","Mandar mensagem sozinho.","Lista de quem chamar hoje."],
+ema:["📬","#22d3ee","E-mail","Separa o que importa da caixa de entrada e escreve os rascunhos.","Ler, etiquetar e rascunhar.","Qualquer e-mail que sai.","Enviar ou apagar e-mail.","Resumo da caixa."],
+cac:["🎯","#34d399","Caçador","Acha empresas e clientes da região que combinam com você.","Listar contatos públicos de empresas.","Mandar a primeira mensagem.","Disparo em massa.","Lista com o motivo de cada um."],
+ger:["📊","#9AB4FF","Gerente","Junta os números do dia e do mês num resumo simples.","Montar resumo e relatório.","Mandar relatório para fora.","Número sem fonte.","Resumo das 7h e relatório do mês."],
+pro:["🧩","#2dd4bf","Programador","Cuida do site e do app: preço, foto, velocidade e o que quebrar.","Corrigir e atualizar o site.","Mudar preço ou domínio.","Dado de cliente no código.","Site no ar e rápido no celular."]};
+const S=[{id:"conteudo",n:"Conteúdo",i:"🎬",c:"#C6FF3D",ag:["est","cop","des","edi"],nums:[["Posts na semana",12],["Vídeos editados",4],["Artes prontas",8]]},
+{id:"anuncios",n:"Anúncios",i:"📣",c:"#fbbf24",ag:["tra","pub"],nums:[["Versões testadas",3],["Conversas no WhatsApp",31],["Gasto por dia (R$)",8]]},
+{id:"clientes",n:"Clientes",i:"💬",c:"#a78bfa",ag:["ate","ema","cac"],nums:[["Para chamar hoje",6],["Respostas prontas",9],["Contatos novos",14]]},
+{id:"dinheiro",n:"Dinheiro",i:"💰",c:"#34d399",ag:["ger"],nums:[["A receber (R$)",6200],["Atrasado (R$)",900],["Lembretes de cobrança",2]]},
+{id:"tecnologia",n:"Tecnologia",i:"🧩",c:"#2dd4bf",ag:["pro"],nums:[["Atualizações no site",5],["Nota no celular",96],["Fora do ar (h)",0]]}];
+const R=[["Esse preço tá errado, é a partir de R$ 49","Preço sempre com \"a partir de\""],["Não usa foto de banco de imagem","Só fotos reais do seu negócio"],["Sem gíria no Instagram","Texto próximo, mas sem gíria"]];
+let sel=null,nodes=[];const cv=$("mapCv"),cx=cv.getContext("2d");let W=0,H=0,pts=[];
+function size(){const r=$("mBox").getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);const Rr=Math.min(W,H)*.15;pts=Array.from({length:W<600?240:400},()=>({a:Math.random()*6.283,r:Rr*Math.sqrt(Math.random()),s:Math.random()*.004+.001,z:Math.random()}));const n=nodes.length,rx=Math.min(W*.4,430),ry=Math.min(H*.37,200);nodes.forEach((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;e.x=W/2+Math.cos(a)*rx;e.y=H/2+Math.sin(a)*ry;e.style.left=e.x+"px";e.style.top=e.y+"px"})}
+const t0=performance.now();function draw(t){const d=(t-t0)/1000,X=W/2,Y=H/2,Rr=Math.min(W,H)*.15;cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(X,Y,0,X,Y,Rr*2.2);g.addColorStop(0,"rgba(198,255,61,.22)");g.addColorStop(1,"rgba(198,255,61,0)");cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,Rr*2.2,0,7);cx.fill();
+ nodes.forEach((e,i)=>{const c=e.dataset.c,on=sel===e.dataset.id,mx=(X+e.x)/2;cx.strokeStyle=c;cx.globalAlpha=on?.9:.35;cx.lineWidth=on?2.2:1.2;cx.setLineDash(on?[]:[5,6]);cx.beginPath();cx.moveTo(X,Y);cx.quadraticCurveTo(mx,Y,e.x,e.y);cx.stroke();cx.setLineDash([]);const k=(d*.35+i*.17)%1,qx=(1-k)*(1-k)*X+2*(1-k)*k*mx+k*k*e.x,qy=(1-k)*(1-k)*Y+2*(1-k)*k*Y+k*k*e.y;cx.globalAlpha=1;cx.fillStyle=c;cx.shadowColor=c;cx.shadowBlur=12;cx.beginPath();cx.arc(qx,qy,on?3.6:2.4,0,7);cx.fill();cx.shadowBlur=0});
+ for(const p of pts){if(!RM)p.a+=p.s;cx.fillStyle=`rgba(${200+55*p.z|0},255,${80+120*p.z|0},${.35+.6*p.z})`;cx.fillRect(X+Math.cos(p.a)*p.r,Y+Math.sin(p.a)*p.r*.82,1.6,1.6)}
+ if(!RM)requestAnimationFrame(draw)}
+const L=[...S,{id:"cerebro",n:"Cérebro mestre",i:"🧠",c:"#E9FFB0",ag:[]}];
+$("mNodes").innerHTML=L.map(x=>`<button class="mnode" data-id="${x.id}" data-c="${x.c}" style="--c:${x.c}"><span class="ic">${x.i}</span><span class="nm">${x.n}</span><span class="bd">${x.id==="cerebro"?"aprende com você":x.ag.length+(x.ag.length>1?" agentes":" agente")}</span></button>`).join("");
+nodes=[...document.querySelectorAll(".mnode")];nodes.forEach(n=>n.onclick=()=>abrir(n.dataset.id));
+const card=k=>{const a=A[k];return `<button class="cargo" style="--c:${a[1]}" aria-label="Cargo ${a[2]}, toque para virar"><div class="in"><div class="fr"><div class="av">${a[0]}</div><span class="rl">Cargo</span><h4>${a[2]}</h4><p>${a[3]}</p><span class="vr">Toque para ver o cargo ↻</span></div><div class="bk"><h5>${a[2]}</h5><dl><dt>Pode sozinho</dt><dd>${a[4]}</dd><dt>Só com o seu ok</dt><dd>${a[5]}</dd><dt>Nunca faz</dt><dd class="ng">${a[6]}</dd><dt>O que entrega</dt><dd>${a[7]}</dd></dl></div></div></button>`};
+function abrir(id){sel=id;nodes.forEach(n=>n.classList.toggle("sel",n.dataset.id===id));const b=$("mDep");b.classList.add("on");
+ if(id==="cerebro"){b.style.setProperty("--c","#C6FF3D");b.innerHTML=`<div class="dh"><span class="tag">🧠</span><h3>Cérebro mestre</h3></div><div class="fluxo"><span>Você corrige uma vez</span><i>→</i><span>vira regra</span><i>→</i><span>o time inteiro aprende</span></div><p class="mex">Exemplos de correção</p>${R.map((r,i)=>`<div class="regra"><span class="n">${i+1}</span><div><q>"${r[0]}"</q><b>${r[1]}</b></div></div>`).join("")}`}
+ else{const x=S.find(s=>s.id===id);b.style.setProperty("--c",x.c);b.innerHTML=`<div class="dh"><span class="tag">${x.i}</span><h3>${x.n}</h3></div><p class="mex">Números de exemplo</p><div class="mnums">${x.nums.map(([l,v])=>`<div class="mnum"><span>${l.replace(" (R$)","")}</span><b>${/R\$/.test(l)?v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}):v}</b></div>`).join("")}</div><div class="cargos">${x.ag.map(card).join("")}</div>`}
+ b.querySelectorAll(".cargo").forEach(c=>c.onclick=()=>c.classList.toggle("vira"));b.scrollIntoView({behavior:RM?"auto":"smooth",block:"nearest"})}
+addEventListener("resize",size);size();requestAnimationFrame(draw);if(RM)draw(0);})();
+</script>
+</section>
+
+<footer>Nexa IA · Primavera do Leste – MT · Simulação ilustrativa: os textos e números são exemplos, não resultados de clientes.</footer>
 <div class="fundo" id="fundo"><div class="glass det" role="dialog" aria-modal="true" aria-labelledby="dNome"><div class="topo"><i id="dIc"></i><div><h2 id="dNome" style="font-size:26px"></h2><div id="dPapel" style="color:var(--dim);font-size:15px"></div></div><button class="fechar" id="fechar" aria-label="Fechar">×</button></div><h3 style="font-size:16px;margin:18px 0 6px">O que ele faz</h3><ul id="dFaz"></ul><h3 style="font-size:16px;margin:14px 0 6px">Agora</h3><div class="agora" id="dAgora"></div></div></div>
 <script src="/agentes-sim.js"></script>
 <script>
