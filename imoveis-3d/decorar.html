@@ -101,7 +101,7 @@ const $=id=>document.getElementById(id);
 const qs=new URLSearchParams(location.search);
 const chave=qs.get('imovel')||Object.keys(DECORAR)[0];
 const IM=DECORAR[chave];
-const DEMO=qs.get('demo')==='1';
+const DEMO=qs.get('demo')==='1'||(!IM?.pronto&&qs.get('demo')!=='0');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(!IM){document.body.innerHTML='<p style="padding:30px">Imóvel não encontrado.</p>';throw 0}
